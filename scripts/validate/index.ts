@@ -1,7 +1,10 @@
 import { Command } from 'commander';
-import { join } from 'node:path';
+import { readFile } from 'node:fs/promises';
+import { join, relative } from 'node:path';
 import { Jomini } from 'jomini';
-import { PASTA_ASSETS, PASTA_RAIZ } from '../shared/paths';
+import { ARQUIVO_SELETOR_ROOMS_VANILLA, PASTA_ASSETS, PASTA_MOD, PASTA_RAIZ } from '../shared/paths';
+import { listar } from '../utils';
+import { verificarIndentacao } from './indentacao';
 import { carregarEspecie, listarPastasEspecies, type SpeciesInfo } from '../shared/species';
 import { loadVanillaKeys } from '../shared/vanilla';
 import { validarEspecie } from '../generate-portraits/validation';
@@ -12,6 +15,7 @@ import { carregarConfig, carregarRoomsDisponiveis } from '../generate-promo/disc
 import { medirRecortes } from '../generate-promo/trim';
 import { validarEspecie as validarPromo } from '../generate-promo/validation';
 import { validarRooms } from '../generate-rooms/validation';
+import { localizarFechamentoGameSetup } from '../generate-rooms/txt-writer';
 import {
   detectarCulturasDuplicadas,
   loadNameListFiles,
@@ -56,6 +60,9 @@ async function main() {
     const rooms = await carregarRoomsDisponiveis();
     if (filtro === undefined) {
       erros.push(...validarRooms(rooms));
+      await conferir('seletor de rooms vanilla', async () => {
+        localizarFechamentoGameSetup(await readFile(ARQUIVO_SELETOR_ROOMS_VANILLA, 'utf8'));
+      });
       for (const slug of Object.keys(promo)) if (!slugs.includes(slug)) erros.push('Promoção aponta para espécie inexistente: ' + slug);
       await medirRecortes(rooms.arquivos);
     }
@@ -84,6 +91,11 @@ async function main() {
       });
     }
     erros.push(...resolveSpeciesNames(sources).errors);
+  });
+  if (filtro === undefined) await conferir('indentação dos .txt do mod', async () => {
+    for (const arquivo of (await listar(PASTA_MOD, '.txt')).arquivos) {
+      erros.push(...verificarIndentacao(await readFile(arquivo, 'utf8'), relative(PASTA_RAIZ, arquivo)));
+    }
   });
   if (erros.length) throw new Error(erros.length + ' erro(s):\n' + erros.map(e => ' - ' + e).join('\n'));
   console.log('Validação concluída: ' + (filtro ?? 'repositório inteiro') + '. Nenhum arquivo gerado.');

@@ -231,7 +231,9 @@ Detalhes completos (estrutura dos JSONs, saída de localização, `species_names
 nova via entrevista temática (`/gerar-name-list`): `docs/pipeline-nomes.md`.
 
 Os idiomas são extraídos da instalação por `bun run extract-vanilla` e persistidos em
-`scripts/vanilla-keys.json`. A instalação vem de `STELLARIS_PATH` no `.env`; `names` usa somente o snapshot.
+`scripts/vanilla-keys.json`. O mesmo comando copia o `room_selector` vanilla para
+`scripts/vanilla-room-selector.txt`, que `bun run rooms` completa com os fundos do mod (o seletor de um mod
+substitui o do jogo em vez de se juntar a ele; veja `docs/pipeline-texturas.md`). A instalação vem de `STELLARIS_PATH` no `.env`; `names` usa somente o snapshot.
 Tokens são identificados pelo caminho da propriedade e strings de localização recebem escaping.
 Após gerar todas as saídas, `names` remove os arquivos gerados de culturas excluídas.
 
@@ -241,7 +243,8 @@ Após gerar todas as saídas, `names` remove os arquivos gerados de culturas exc
 - `bun test` / `bun run test`: testes de lógica e arquivos temporários.
 - `bun run check:schemas`: confere JSON Schemas derivados sem reescrevê-los.
 - `bun run validate [especie]`: valida dados, referências e requisitos de imagens sem geração, navegador ou GPU.
-  O filtro restringe retratos/arte/promoção; taxonomia e consistência dos schemas continuam globais.
+  O filtro restringe retratos/arte/promoção; taxonomia e consistência dos schemas continuam globais. Sem filtro,
+  também recusa `.txt` de `mod/` com tab ou indentação fora de múltiplos de 2 espaços.
 
 Consulte `docs/estrutura-scripts.md` ao criar módulos compartilhados ou mudar esses comandos.
 

@@ -5,18 +5,22 @@
  * jogo receber patch relevante (raro, já que o mod trava supported_version em
  * descriptor.mod). Mesma filosofia do FERRAMENTAS pinado em download-bin.ts:
  * reprodutibilidade > always-fresh.
+ *
+ * Também copia literalmente o room_selector vanilla para scripts/vanilla-room-selector.txt,
+ * base do seletor que `bun run rooms` gera.
  */
-import { readFile, readdir, writeFile } from 'node:fs/promises';
+import { copyFile, readFile, readdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Command } from 'commander';
-import { caminhoStellaris } from './shared/paths';
+import { ARQUIVO_SELETOR_ROOMS_VANILLA, caminhoStellaris } from './shared/paths';
 import { extrairIdiomas } from './shared/vanilla';
 
 const __DIRNAME = dirname(fileURLToPath(import.meta.url));
 
 
 const DESTINO = join(__DIRNAME, 'vanilla-keys.json');
+const SELETOR_ROOMS_NA_INSTALACAO = 'gfx/portraits/asset_selectors/room_textures.txt';
 
 async function listarTxt(pasta: string): Promise<string[]> {
   const itens = await readdir(pasta, { withFileTypes: true });
@@ -76,9 +80,10 @@ async function main() {
   };
 
   await writeFile(DESTINO, JSON.stringify(snapshot, null, 2) + '\n', 'utf8');
+  await copyFile(join(STELLARIS_PATH, SELETOR_ROOMS_NA_INSTALACAO), ARQUIVO_SELETOR_ROOMS_VANILLA);
 
   console.log(
-    `vanilla-keys.json gerado: ${army.length} army, ${shipSize.length} ship_size, ${planetClass.length} planet_class.`
+    `vanilla-keys.json gerado: ${army.length} army, ${shipSize.length} ship_size, ${planetClass.length} planet_class; vanilla-room-selector.txt copiado.`
   );
 }
 

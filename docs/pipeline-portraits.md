@@ -299,7 +299,7 @@ vanilla (`wears_clothes` verifica `is_human_species` OR `species_portrait = huma
 `lithoids_portrait` verifica `species_portrait = lith1/lith2/...`). Como os nomes deste mod nunca aparecem
 nessas listas, **nenhuma espécie daqui é tratada como "veste roupa", "lithoide" ou "necroide" por esses triggers
 específicos** — elas caem no comportamento padrão. Sobrescrevê-los exigiria substituir o arquivo inteiro
-(`scripted_triggers` não faz merge por chave entre mods, ao contrário de `portrait_groups`/`room_selector`), o
+(`scripted_triggers` não faz merge por chave entre mods, ao contrário de `portrait_groups`), o
 que arrisca conflito com outros mods — por isso este mod não faz essa mudança.
 
 ## `clothes_selector` e `attachment_selector`

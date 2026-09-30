@@ -71,6 +71,10 @@ colaborador que abrir esse arquivo já herda a configuração certa, sem precisa
 
 ### O que cada configuração faz
 
+- **`cwtools.errors.ignorefiles`** inclui `ssm_room_textures.txt`: o arquivo é o `room_selector` vanilla copiado
+  literalmente (veja `docs/pipeline-texturas.md`), e o parser do cwtools não reconhece a navegação segura do jogo
+  (`owner? = {`, `capital_scope.ship? = {`). As entradas do mod nele são cobertas por
+  `scripts/generate-rooms/txt-writer.test.ts`.
 - **`cwtools.ignore_patterns`** inclui `testmod/**` — essa pasta guarda arquivos `.txt` de outros mods usados só
   para inspeção pontual (veja `docs/pipeline-nomes.md`), não faz parte do mod publicado, e não deve ser validada
   como se fosse.

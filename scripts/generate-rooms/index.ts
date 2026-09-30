@@ -1,9 +1,8 @@
 import { Command } from 'commander';
-import { mkdir } from 'node:fs/promises';
-import { writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { converter } from '../converter';
-import { PASTA_ASSETS, PASTA_MOD } from '../shared/paths';
+import { ARQUIVO_SELETOR_ROOMS_VANILLA, PASTA_ASSETS, PASTA_MOD } from '../shared/paths';
 import { carregarRooms } from './discovery';
 import { limparOrfaos } from './sync';
 import { gerarConteudoTxt } from './txt-writer';
@@ -28,6 +27,8 @@ async function main() {
     process.exit(1);
   }
 
+  // Compõe o seletor antes da conversão: snapshot ausente ou malformado trava sem tocar no mod.
+  const conteudoTxt = gerarConteudoTxt(info, await readFile(ARQUIVO_SELETOR_ROOMS_VANILLA, 'utf8'));
 
   await converter(info.arquivos, {
     format: 'bc1',
@@ -37,7 +38,7 @@ async function main() {
   });
 
   await mkdir(PASTA_ROOM_TXT, { recursive: true });
-  await writeFile(join(PASTA_ROOM_TXT, 'ssm_room_textures.txt'), gerarConteudoTxt(info));
+  await writeFile(join(PASTA_ROOM_TXT, 'ssm_room_textures.txt'), conteudoTxt);
 
   await limparOrfaos(info, PASTA_CITY_SETS_MOD);
 
