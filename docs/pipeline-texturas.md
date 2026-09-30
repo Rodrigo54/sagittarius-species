@@ -81,10 +81,18 @@ sempre espelhando exatamente o que existe em `assets/city_sets/`, toda vez que r
    padrão de `docs/pipeline-portraits.md`).
 2. Depois de validar, converte os PNGs via `converter.ts` e regenera
    `gfx/portraits/asset_selectors/ssm_room_textures.txt`. Somente após sucesso remove DDS órfãos na pasta de city_sets.
-3. O `.txt` gerado contém **só as entradas do mod** (`room_selector.game_setup` com `"NNN_room" = { always = yes
-   }` pra cada PNG) — nenhum `ruler` e nenhuma entrada vanilla duplicada. O `room_selector` é mesclado por chave
-   entre arquivos diferentes dentro de `gfx/portraits/asset_selectors/` (é assim que mods de rooms coexistem com
-   o `room_textures.txt` vanilla sem precisar redefini-lo), então duplicar conteúdo vanilla aqui seria só um
-   risco de manutenção (uma cópia congelada que pode ficar desatualizada e sobrescrever silenciosamente lógica
-   que a Paradox atualizar depois) sem nenhum benefício — os quartos vanilla (`personality_*_room`, `ruler`,
-   etc.) continuam funcionando normalmente via o próprio arquivo do jogo.
+3. O `.txt` gerado é o `room_selector` **inteiro**: a cópia literal do seletor vanilla em
+   `scripts/vanilla-room-selector.txt` com as entradas do mod (`"NNN_room" = { always = yes }`, sob o comentário
+   `# Sagittarius Species`) inseridas antes da chave que fecha o `game_setup`. O resto (`default`, entradas
+   vanilla e bloco `ruler`) mantém os mesmos tokens. Só os espaços mudam: a indentação é refeita pela profundidade
+   das chaves, com 2 espaços por nível como pede o `.editorconfig`, e o alinhamento com tabs vira um espaço, fora
+   de aspas e comentários. O `room_selector` não é mesclado entre arquivos: o último
+   carregado substitui o do jogo. Por isso o arquivo carrega o seletor vanilla completo, e o nome
+   `ssm_room_textures.txt` o faz carregar depois de `room_textures.txt`, por ordem alfabética. Sem `game_setup` de
+   primeiro nível no snapshot, ou com chaves desbalanceadas, a geração trava antes de converter qualquer textura.
+4. O `game_setup` alimenta tanto o criador de império quanto o sorteio de impérios de IA, então os fundos do mod
+   ficam disponíveis para os dois. O trigger de cada entrada é avaliado na criação, num escopo de país que ainda
+   não existe, e de novo ao desenhar o retrato: um filtro por `is_ai` passa na criação e descarta o fundo depois.
+5. O snapshot vem de `bun run extract-vanilla`, que o copia de `gfx/portraits/asset_selectors/room_textures.txt` da
+   instalação. Patch do jogo que mude esse arquivo pede `bun run extract-vanilla` seguido de `bun run rooms`.
+   `bun run validate` falha se o snapshot faltar ou não tiver `game_setup`.

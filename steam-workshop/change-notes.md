@@ -7,6 +7,10 @@ For the steam workshop change notes I recommended to use major mod version incre
 > publish time if it isn't there yet (that stamp is local bookkeeping only — it never gets sent
 > to Steam, which already timestamps updates on its own).
 
+## 1.16.1 — 2026-09-30 12:45
+
+* Fixed empire backgrounds: AI empires could show a black background, and the mod's rooms replaced the game's own. Vanilla and DLC backgrounds, including the ones for Fallen Empires, the Crisis and the Galactic Emperor, are back alongside the mod's 100 rooms.
+
 ## 1.16.0 — 2026-09-07 18:46
 
 * **New species: Claudebot** — 15 portraits (genderless), terracotta-shelled companions whose whole face is a single OLED screen: one bold symbol standing in for a mouth — a heart, a musical note, a hashtag, a sideways glance, never twice the same. That brings the pack to 20 species.
