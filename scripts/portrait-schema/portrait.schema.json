@@ -772,6 +772,12 @@
               "description": "Proporção largura:altura livre (ex.: \"2:3\", \"4:5\", \"1:1\") — width/height são derivados preservando a contagem de megapixels do quadrado 1024x1024, arredondados pro múltiplo de 16 mais próximo. Ausente = \"1:1\".",
               "type": "string",
               "pattern": "^\\d+:\\d+$"
+            },
+            "referenceEnd": {
+              "description": "Fração inicial dos passos em que as imagens de referência agem (0 < x ≤ 1); no resto, o prompt segue só com o texto. Com a referência até o fim, o modelo tende a copiá-la (rosto, roupa, acabamento); cortando antes, ela passa composição, pose e paleta e o texto define o indivíduo. Ex.: 0.5 = metade dos passos. Ausente = 1 (referência em todos os passos). Sem efeito sem referenceImage.",
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1
             }
           },
           "required": [

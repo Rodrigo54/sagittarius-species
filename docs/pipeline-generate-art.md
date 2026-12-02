@@ -84,7 +84,7 @@ posicionais escritos depois da flag.
   | --- | --- | --- | --- |
   | `flux2/distilled` (padrão do Flux.2) | `ssm_species_portrait_workflow_distilled.json` | `Flux2Scheduler` + `CFGGuider`, 4 passos, CFG=1, negativo descartado por `ConditioningZeroOut` | `ReferenceLatent` encadeado |
   | `flux2/base` | `ssm_species_portrait_workflow.json` | idem, 20 passos, CFG=5, negativo real, ~5x mais lenta, para o lote final quando a qualidade extra compensar | `ReferenceLatent` encadeado |
-  | `flux3/distilled` (única do Flux.3) | `ssm_species_portrait_workflow_flux3.json` | `KSampler` euler/simple, 16 passos, CFG=1, negativo descartado por `ConditioningZeroOut` | um `ReferenceMultiLatent`, só nos 35% iniciais dos passos |
+  | `flux3/distilled` (única do Flux.3) | `ssm_species_portrait_workflow_flux3.json` | `KSampler` euler/simple, 16 passos, CFG=1, negativo descartado por `ConditioningZeroOut` | um `ReferenceMultiLatent` |
 
   Todos têm UNET/CLIP/VAE fixos (um único arquivo de cada instalado, sem checkpoint/LoRA configurável por
   espécie), latente vazio no `aspectRatio` da espécie, referência visual sem ControlNet/img2img/denoise e
@@ -101,15 +101,17 @@ posicionais escritos depois da flag.
   Na API do ComfyUI, as entradas dinâmicas desse node são serializadas como `pai.filho`
   (`"resolution.megapixels"`, `"images.image0"`). O peso relativo entre várias referências no Flux.3 ainda
   não foi medido.
-  **No Flux.3, a referência só age no começo do sampling.** O Flux.3 Klein é um modelo de edição: com a
-  referência em todos os passos, ele a trata como a imagem a editar e a reproduz quase igual, rosto, roupa e
-  detalhes, por mais que o texto peça outra coisa (o `ReferenceMultiLatent` não tem parâmetro de força). Por isso
-  `workflow.ts` passa o positivo com referência por um `ConditioningSetTimestepRange` de 0 a 0,35 e o positivo só
-  com texto (node `4`) por outro de 0,35 a 1, e junta os dois num `ConditioningCombine` antes do `KSampler`. Nos
-  primeiros passos a referência fixa composição, paleta e estilo; depois o texto define o indivíduo. O valor
-  0,35 é a constante `FRACAO_DOS_PASSOS_COM_REFERENCIA_FLUX3`, igual para todas as espécies em `flux3`. O negativo
-  segue com referência em todos os passos, sem efeito no CFG 1. No Flux.2 a referência continua valendo em
-  todos os passos.
+  **`modelo.referenceEnd` limita a referência ao começo do sampling, nas duas famílias.** Com a referência em
+  todos os passos, o modelo tende a copiá-la: rosto, roupa, acabamento, cabelo e tom de pele saem dela, por mais
+  que o texto peça outra coisa (nem `ReferenceLatent` nem `ReferenceMultiLatent` têm parâmetro de força). Com
+  `referenceEnd` < 1, `recortarReferencia` (`workflow.ts`) passa o positivo com referência por um
+  `ConditioningSetTimestepRange` de 0 a `referenceEnd` e o positivo só com texto (node `4`) por outro de
+  `referenceEnd` a 1, e junta os dois num `ConditioningCombine` antes do `CFGGuider`/`KSampler`. No começo a
+  referência fixa composição, pose, paleta e a feição geral; depois o texto define o indivíduo. Cortar cedo
+  demais deixa o rosto quase todo a cargo do texto (nos elfos das estações, 0,35 saiu envelhecido; 0,5 é o valor
+  em uso). O negativo segue com referência em todos os passos, sem efeito no CFG 1. Ausente (ou 1), o grafo é o
+  mesmo de sempre, sem nó a mais. No Flux.2 distilled, com 4 passos, o corte é grosseiro: 0,5 deixa a
+  referência em 2 passos.
   **No Flux.2, a ordem de `referenceImage` importa** (`workflow.ts`, montagem da cadeia): cada imagem gera um node
   `ReferenceLatent` novo que recebe a *conditioning já processada pela anterior* como entrada (`ReferenceLatent(N)`
   → `conditioning: ReferenceLatent(N-1)`), empilhando na lista `reference_latents` — não é uma mistura simétrica
@@ -123,7 +125,8 @@ posicionais escritos depois da flag.
   quando fixos pra toda espécie), `modelo` (**obrigatório**: `familia` `"flux2"` ou `"flux3"`, também
   obrigatória; `variant` `"distilled"` (padrão) ou `"base"` — só existe no `flux2`, e `flux3` + `"base"` é erro
   de validação; `steps`/`cfg`, com padrão por família/variante — `flux2` distilled 4/1, `flux2` base 20/5,
-  `flux3` distilled 16/1 — e `aspectRatio`; sem checkpoint/LoRA/sampler, ver `scripts/portrait-schema/schema.ts`),
+  `flux3` distilled 16/1 —, `aspectRatio` e `referenceEnd`, a fração inicial dos passos em que a referência
+  age, padrão 1, ver acima; sem checkpoint/LoRA/sampler, ver `scripts/portrait-schema/schema.ts`),
   `male`/`female`/`genderless` (`referenceImage`
   como **lista** de imagens de referência/conceito por gênero + `variantes` nomeadas `"001"`..`"NNN"`, uma por
   indivíduo, contagem batendo exato com `counts.<gênero>` — conferido pelo schema via `.superRefine`). Cada
@@ -236,7 +239,7 @@ não por gênero/variante. Chave ausente = usa o texto global de `base.json`, ig
 
 Histórico do pipeline (bugs, decisões e configurações testadas, que não refletem o código atual):
 `docs/history/2026-07-28-generate-art-v1.md`, `docs/history/2026-08-08-generate-art-schema-proprio.md`,
-`docs/history/2026-12-02-flux3-klein.md` e `docs/history/2026-12-02-flux3-referencia-parcial.md`.
+`docs/history/2026-12-02-flux3-klein.md` e `docs/history/2026-12-02-referencia-parcial.md`.
 
 ## Setup do ComfyUI local (Stability Matrix)
 

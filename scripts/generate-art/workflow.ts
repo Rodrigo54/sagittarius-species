@@ -57,11 +57,8 @@ export interface OpcoesMontagem {
  * não precisa bater pixel a pixel com o latente principal. */
 const MEGAPIXELS_REFERENCIA = 1;
 
-/** Fração inicial dos passos em que o positivo do Flux.3 leva as referências
- * (ver `ligarReferenciasFlux3`). 0,35 venceu o teste com 1 MP em todos os
- * passos, 0,25 MP em todos os passos e sem referência; registro em
- * `docs/history/2026-12-02-flux3-referencia-parcial.md`. */
-const FRACAO_DOS_PASSOS_COM_REFERENCIA_FLUX3 = 0.35;
+/** `geracaoArt.modelo.referenceEnd` ausente: referência em todos os passos. */
+const FIM_DA_REFERENCIA_PADRAO = 1;
 
 /** IDs dos nodes dinâmicos começam aqui, bem acima dos IDs fixos dos
  * templates (1–17) — evita colisão sem consultar o template. */
@@ -71,7 +68,7 @@ const PRIMEIRO_ID_DINAMICO = 100;
  * referências viram conditioning. */
 interface GrafoDaFamilia {
   aplicarSampler(workflow: PromptComfyUI, modelo: GeracaoArtModelo, seed: number, resolucao: Resolucao): void;
-  ligarReferencias(workflow: PromptComfyUI, imagens: string[]): void;
+  ligarReferencias(workflow: PromptComfyUI, imagens: string[], fimDaReferencia: number): void;
 }
 
 const GRAFOS: Record<FamiliaModelo, GrafoDaFamilia> = {
@@ -112,7 +109,9 @@ export function montarPrompt(
   grafo.aplicarSampler(workflow, opcoes.modelo, opcoes.seed, resolucao);
 
   const imagens = opcoes.imagensReferenciaEnviadas ?? [];
-  if (imagens.length > 0) grafo.ligarReferencias(workflow, imagens);
+  if (imagens.length > 0) {
+    grafo.ligarReferencias(workflow, imagens, opcoes.modelo.referenceEnd ?? FIM_DA_REFERENCIA_PADRAO);
+  }
 
   return workflow;
 }
@@ -143,7 +142,7 @@ function geradorDeIds(): () => string {
  * latente à lista "reference_latents" da conditioning recebida da anterior,
  * no positivo e no negativo (padrão do template oficial "Image Edit" do
  * Flux.2 Klein — ver `docs/pipeline-generate-art.md`). */
-function ligarReferenciasFlux2(workflow: PromptComfyUI, imagens: string[]): void {
+function ligarReferenciasFlux2(workflow: PromptComfyUI, imagens: string[], fimDaReferencia: number): void {
   const novoId = geradorDeIds();
   let conditioningPositivo: Ligacao = [NODE_IDS.positivo, 0];
   let conditioningNegativo: Ligacao = [NODE_IDS.negativo, 0];
@@ -186,8 +185,44 @@ function ligarReferenciasFlux2(workflow: PromptComfyUI, imagens: string[]): void
     conditioningNegativo = [idRefNegativo, 0];
   }
 
-  workflow[NODE_IDS_FLUX2.guider]!.inputs.positive = conditioningPositivo;
+  workflow[NODE_IDS_FLUX2.guider]!.inputs.positive = recortarReferencia(workflow, novoId, {
+    comReferencia: conditioningPositivo,
+    fimDaReferencia,
+  });
   workflow[NODE_IDS_FLUX2.guider]!.inputs.negative = conditioningNegativo;
+}
+
+/** Faz o positivo com referência valer só em `[0, fimDaReferencia]` dos
+ * passos e o positivo só com texto (node `4`) no resto, juntando os dois num
+ * `ConditioningCombine`. Com a referência até o fim, o modelo a copia (rosto,
+ * roupa, acabamento) por mais que o texto peça outra coisa; cortando antes,
+ * ela passa composição, pose e paleta, e o texto define o indivíduo. Com
+ * `fimDaReferencia` = 1 devolve `comReferencia` sem nó novo, então o grafo de
+ * quem não declara `referenceEnd` não muda. O negativo fica de fora: na
+ * distilled (CFG 1) ele não age. */
+function recortarReferencia(
+  workflow: PromptComfyUI,
+  novoId: () => string,
+  { comReferencia, fimDaReferencia }: { comReferencia: Ligacao; fimDaReferencia: number }
+): Ligacao {
+  if (fimDaReferencia >= FIM_DA_REFERENCIA_PADRAO) return comReferencia;
+
+  const idInicio = novoId();
+  workflow[idInicio] = {
+    class_type: 'ConditioningSetTimestepRange',
+    inputs: { conditioning: comReferencia, start: 0, end: fimDaReferencia },
+  };
+  const idResto = novoId();
+  workflow[idResto] = {
+    class_type: 'ConditioningSetTimestepRange',
+    inputs: { conditioning: [NODE_IDS.positivo, 0], start: fimDaReferencia, end: FIM_DA_REFERENCIA_PADRAO },
+  };
+  const idCombinado = novoId();
+  workflow[idCombinado] = {
+    class_type: 'ConditioningCombine',
+    inputs: { conditioning_1: [idInicio, 0], conditioning_2: [idResto, 0] },
+  };
+  return [idCombinado, 0];
 }
 
 /** Flux.3: um único `ReferenceMultiLatent` recebe todas as referências
@@ -196,17 +231,8 @@ function ligarReferenciasFlux2(workflow: PromptComfyUI, imagens: string[]): void
  * uma vez (padrão do template oficial "FLUX 3 Image Klein: editing"). As
  * chaves `pai.filho` são como a API do ComfyUI serializa as entradas
  * `DynamicCombo` (`resolution`) e `Autogrow` (`images`). A saída
- * `empty_latent` não é usada: o latente vem do `aspectRatio` da espécie.
- *
- * O positivo com referência vale só nos primeiros
- * `FRACAO_DOS_PASSOS_COM_REFERENCIA_FLUX3` do sampling; no resto, o positivo
- * só com texto (`ConditioningSetTimestepRange` + `ConditioningCombine`). O
- * Flux.3 Klein é um modelo de edição e trata a referência como a imagem a
- * editar: valendo até o fim, ela fixa rosto, roupa e detalhes, e o texto não
- * consegue variar o indivíduo. No começo do sampling ela ainda passa
- * composição, paleta e estilo. O negativo segue com referência em todos os
- * passos, sem efeito no CFG 1 da distilled. */
-function ligarReferenciasFlux3(workflow: PromptComfyUI, imagens: string[]): void {
+ * `empty_latent` não é usada: o latente vem do `aspectRatio` da espécie. */
+function ligarReferenciasFlux3(workflow: PromptComfyUI, imagens: string[], fimDaReferencia: number): void {
   const novoId = geradorDeIds();
   const entradasDeImagem: Record<string, Ligacao> = {};
 
@@ -229,22 +255,9 @@ function ligarReferenciasFlux3(workflow: PromptComfyUI, imagens: string[]): void
     },
   };
 
-  const idInicio = novoId();
-  workflow[idInicio] = {
-    class_type: 'ConditioningSetTimestepRange',
-    inputs: { conditioning: [idReferencias, 0], start: 0, end: FRACAO_DOS_PASSOS_COM_REFERENCIA_FLUX3 },
-  };
-  const idResto = novoId();
-  workflow[idResto] = {
-    class_type: 'ConditioningSetTimestepRange',
-    inputs: { conditioning: [NODE_IDS.positivo, 0], start: FRACAO_DOS_PASSOS_COM_REFERENCIA_FLUX3, end: 1 },
-  };
-  const idPositivo = novoId();
-  workflow[idPositivo] = {
-    class_type: 'ConditioningCombine',
-    inputs: { conditioning_1: [idInicio, 0], conditioning_2: [idResto, 0] },
-  };
-
-  workflow[NODE_IDS_FLUX3.sampler]!.inputs.positive = [idPositivo, 0];
+  workflow[NODE_IDS_FLUX3.sampler]!.inputs.positive = recortarReferencia(workflow, novoId, {
+    comReferencia: [idReferencias, 0],
+    fimDaReferencia,
+  });
   workflow[NODE_IDS_FLUX3.sampler]!.inputs.negative = [idReferencias, 1];
 }

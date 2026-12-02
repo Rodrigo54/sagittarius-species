@@ -1,7 +1,7 @@
-# Flux.3: a referência passa a agir só nos 35% iniciais dos passos
+# A referência passa a agir só no começo do sampling (`modelo.referenceEnd`)
 
-Relato de por que o `workflow.ts` limita a referência do Flux.3 ao começo do sampling, e dos caminhos testados
-antes de chegar nisso.
+Relato de por que o pipeline ganhou um corte na referência por passos, de como ele começou fixo no Flux.3 e
+virou o campo `modelo.referenceEnd`, configurável nas duas famílias, e dos caminhos testados no caminho.
 
 ## O problema
 
@@ -40,9 +40,37 @@ de pixels (ImageMagick, as duas imagens reduzidas a 256×384; maior = mais difer
 O RMSE mede posição e cor, não identidade nem qualidade. A escolha foi visual: o Rodrigo preferiu a versão com
 a referência só nos 35% iniciais.
 
-## A decisão
+## Primeira decisão: 0,35 fixo no Flux.3
 
 Valor fixo de 0,35 para todas as espécies em `flux3`, como constante em `workflow.ts`, em vez de um campo
 configurável por espécie. Na época, `ssm_season_elves` era a única espécie em `flux3`, então nenhuma geração já
-aprovada mudou. O Flux.2 ficou de fora: só o Flux.3 foi testado, e com os 4 passos da distilled do Flux.2 um
-corte em 35% cairia em um ou dois passos.
+aprovada mudou. O Flux.2 ficou de fora: só o Flux.3 tinha sido testado.
+
+## 0,35 envelheceu os rostos
+
+Com 0,35 no pipeline, a amostra dos elfos das estações (primavera 001, 002, 003 e outono 007) saiu com os
+indivíduos envelhecidos e feios. Pedir juventude e beleza no `person.extra` da espécie e tirar o trecho de boca
+fechada do `fixed.expression` global (ver o commit do mesmo dia) não bastou. Com só 35% dos passos de
+referência, o rosto fica quase todo a cargo do texto. O corte subiu para 0,5.
+
+## Os elfos voltam para o Flux.2, e o corte vira campo
+
+O Rodrigo notou que o Flux.3 segue a referência a ponto de perder o que ele valoriza no Flux.2: a textura CGI e
+o respeito ao cabelo e ao tom de pele pedidos no texto. Um segundo teste (`teste_flux2_referencia_50`, primavera
+001 e 002, male e female) comparou o Flux.2 distilled e o Flux.3, os dois com a referência só na metade inicial:
+
+| Caso | RMSE total (Flux.2 · Flux.3) | RMSE do rosto | Saturação média |
+| --- | --- | --- | --- |
+| male 001 | 0,118 · 0,169 | 0,360 · 0,350 | 0,366 · 0,308 |
+| male 002 | 0,140 · 0,166 | 0,394 · 0,369 | 0,385 · 0,321 |
+| female 001 | 0,172 · 0,179 | 0,338 · 0,293 | 0,407 · 0,324 |
+| female 002 | 0,133 · 0,140 | 0,298 · 0,283 | 0,451 · 0,314 |
+
+As referências do Codex têm saturação 0,27–0,28. O Flux.3 ficou perto disso, herdando o acabamento quase
+fotográfico delas; o Flux.2 aplicou o próprio estilo, com cor mais limpa e saturada, e se afastou mais no rosto
+em três dos quatro casos, mantendo a composição. Os elfos voltaram para `flux2`.
+
+Com o corte servindo às duas famílias, a constante fixa do Flux.3 virou o campo opcional
+`geracaoArt.modelo.referenceEnd` (0 < x ≤ 1), aplicado por `recortarReferencia` no `workflow.ts`. Ausente, vale
+1: as espécies que já geravam continuam com a referência em todos os passos e as seeds aprovadas reproduzem as
+mesmas imagens. Os elfos declaram `referenceEnd: 0.5`.

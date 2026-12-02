@@ -168,8 +168,8 @@ const zCounts = z
  * não tem o que configurar por espécie: cada combinação tem um único arquivo
  * de UNET/CLIP/VAE instalado (ver `docs/pipeline-generate-art.md`), o sampler
  * é fixo em "euler", e a referência visual (`ReferenceLatent` no Flux.2,
- * `ReferenceMultiLatent` no Flux.3) não tem parâmetro de força: é
- * presença/ausência binária, não um dial. */
+ * `ReferenceMultiLatent` no Flux.3) não tem parâmetro de força. O único ajuste
+ * é `referenceEnd`: por quanto dos passos ela age. */
 export const FAMILIAS_MODELO = ['flux2', 'flux3'] as const;
 const VARIANTES_MODELO = ['distilled', 'base'] as const;
 
@@ -212,6 +212,14 @@ const zModelo = z
       .optional()
       .describe(
         'Proporção largura:altura livre (ex.: "2:3", "4:5", "1:1") — width/height são derivados preservando a contagem de megapixels do quadrado 1024x1024, arredondados pro múltiplo de 16 mais próximo. Ausente = "1:1".'
+      ),
+    referenceEnd: z
+      .number()
+      .gt(0)
+      .lte(1)
+      .optional()
+      .describe(
+        'Fração inicial dos passos em que as imagens de referência agem (0 < x ≤ 1); no resto, o prompt segue só com o texto. Com a referência até o fim, o modelo tende a copiá-la (rosto, roupa, acabamento); cortando antes, ela passa composição, pose e paleta e o texto define o indivíduo. Ex.: 0.5 = metade dos passos. Ausente = 1 (referência em todos os passos). Sem efeito sem referenceImage.'
       ),
   })
   .strict()

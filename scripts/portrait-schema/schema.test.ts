@@ -71,6 +71,14 @@ describe('geracaoArt.modelo', () => {
     expect(mensagens(entrada)).toContain('não tem a variante \\"base\\"');
   });
 
+  test.each([[0.5], [1]])('referenceEnd %p passa', (referenceEnd) => {
+    expect(zPortraitConfig.safeParse(comModelo({ familia: 'flux2', referenceEnd })).success).toBe(true);
+  });
+
+  test.each([[0], [-0.1], [1.5]])('referenceEnd %p fora de (0, 1] reprova', (referenceEnd) => {
+    expect(zPortraitConfig.safeParse(comModelo({ familia: 'flux3', referenceEnd })).success).toBe(false);
+  });
+
   test('família desconhecida reprova', () => {
     expect(zPortraitConfig.safeParse(comModelo({ familia: 'flux1' })).success).toBe(false);
   });

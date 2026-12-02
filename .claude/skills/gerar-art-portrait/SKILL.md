@@ -152,16 +152,22 @@ direto pro que falta.
    quando fizer sentido pra anatomia da espécie), pergunte a paleta de opções que cada indivíduo pode sortear
    (não precisa ser todas as opções do enum — geralmente um subconjunto temático). Pergunte também a faixa etária
    (`person.age`).
-7. **Família do modelo** (`modelo.familia`, obrigatória). Pergunte sempre, recomendando `"flux3"`, e explique o
-   trade-off: `"flux3"` (Flux.3 Image Klein distilled, 16 passos — venceu o Flux.2 nas duas amostras comparativas
-   com o mesmo prompt/seed/referência, ver `docs/history/2026-12-02-flux3-klein.md`) ou `"flux2"` (Flux.2 Klein, 4
-   passos na distilled, bem mais rápido por imagem; é a família das espécies geradas antes do Flux.3).
+7. **Família do modelo** (`modelo.familia`, obrigatória). Pergunte sempre, recomendando `"flux2"`, e explique o
+   trade-off: `"flux2"` (Flux.2 Klein, 4 passos na distilled, bem mais rápido; entrega a textura CGI do mod e
+   respeita o cabelo e o tom de pele pedidos no texto) ou `"flux3"` (Flux.3 Image Klein distilled, 16 passos;
+   segue a referência com muito mais fidelidade, mas herda dela o acabamento, inclusive realismo fotográfico, e
+   cabelo/pele — ver `docs/history/2026-12-02-flux3-klein.md` e `docs/history/2026-12-02-referencia-parcial.md`).
 8. **Variante e proporção** (`modelo.variant`/`steps`/`cfg`/`aspectRatio`). No `flux3` só existe `"distilled"`
    (16 passos, CFG=1) — não pergunte a variante, omita o campo. No `flux2`, explique: `"distilled"` (**padrão**,
    4 passos, CFG=1, ~5x mais rápido — o negativo é descartado nessa variante) ou `"base"` (20 passos, CFG=5,
    negativo real, pro lote final quando a qualidade extra compensar). Ofereça os valores já usados nas
    espécies-exemplo como padrão pronto (`aspectRatio` costuma bastar declarar; `steps`/`cfg` só se o usuário
    quiser desviar do padrão da família/variante escolhida).
+9. **Quanto a referência manda** (`modelo.referenceEnd`), só quando há `referenceImage`. Pergunte se os
+   indivíduos devem sair parecidos com a referência ou só guiados por ela. Ausente = referência em todos os
+   passos (o modelo tende a copiá-la). `0.5` = só na metade inicial: ela passa composição, pose e paleta e o
+   texto define o rosto e a roupa (é o que `ssm_season_elves` usa). Abaixo disso o rosto fica quase todo a cargo
+   do texto e já saiu envelhecido.
 
 **Portão de confirmação obrigatório.** Depois da entrevista, resuma tudo (`species`, `torso`, imagens de referência
 por gênero, paletas por seção, `modelo` com a família) e pergunte explicitamente, com `AskUserQuestion`, algo como "Chegamos a
@@ -183,7 +189,7 @@ pergunte de novo. Só depois disso, escreva qualquer coisa.
       "hair"?: { "extra"?: "..." } // texto que acompanha o cabelo em toda variante
     },
     // modelo é obrigatório; "base" só existe na família flux2
-    "modelo": { "familia": "flux3" | "flux2", "variant"?: "distilled" | "base", "steps"?: N, "cfg"?: N, "aspectRatio"?: "2:3" },
+    "modelo": { "familia": "flux3" | "flux2", "variant"?: "distilled" | "base", "steps"?: N, "cfg"?: N, "aspectRatio"?: "2:3", "referenceEnd"?: 0.5 },
     "male":   { "person": { "gender": "Male" },   "referenceImage"?: ["assets/portraits/ssm_<esp>/reference_male.png", ...],   "variantes": { "001": {...}, ... } },
     "female": { "person": { "gender": "Female" }, "referenceImage"?: ["assets/portraits/ssm_<esp>/reference_female.png", ...], "variantes": { "001": {...}, ... } }
     // ou "genderless": { "variantes": {...} } pra espécie sem gênero (counts: { genderless: N })

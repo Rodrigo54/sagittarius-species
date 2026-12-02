@@ -202,7 +202,7 @@ describe('montarPrompt — flux3', () => {
     expect(w['7']!.inputs.negative).toEqual(['5', 0]);
   });
 
-  test('uma referência: LoadImage + ReferenceMultiLatent (resize 1 MP), negativo do KSampler na saída 1', () => {
+  test('uma referência: LoadImage + ReferenceMultiLatent (resize 1 MP), com as duas saídas de conditioning no KSampler', () => {
     const base = templateFlux3();
     const w = montarPrompt(base, PROMPTS, {
       seed: 1,
@@ -210,11 +210,12 @@ describe('montarPrompt — flux3', () => {
       modelo: FLUX3,
       imagensReferenciaEnviadas: ['ref1.png'],
     });
-    // LoadImage, ReferenceMultiLatent, dois ConditioningSetTimestepRange e o ConditioningCombine
-    expect(Object.keys(w).length).toBe(Object.keys(base).length + 5);
+    expect(Object.keys(w).length).toBe(Object.keys(base).length + 2);
 
-    const [idRef, saidaNeg] = w['7']!.inputs.negative as [string, number];
-    expect(saidaNeg).toBe(1);
+    const [idRef, saidaPos] = w['7']!.inputs.positive as [string, number];
+    const [idRefNeg, saidaNeg] = w['7']!.inputs.negative as [string, number];
+    expect(idRefNeg).toBe(idRef);
+    expect([saidaPos, saidaNeg]).toEqual([0, 1]);
 
     const referencias = w[idRef]!;
     expect(referencias.class_type).toBe('ReferenceMultiLatent');
@@ -230,43 +231,62 @@ describe('montarPrompt — flux3', () => {
     expect(w['7']!.inputs.latent_image).toEqual(['6', 0]);
   });
 
-  test('positivo do KSampler: referência só nos 35% iniciais dos passos, texto puro no resto', () => {
-    const w = montarPrompt(templateFlux3(), PROMPTS, {
-      seed: 1,
-      filenamePrefix: 'p',
-      modelo: FLUX3,
-      imagensReferenciaEnviadas: ['ref1.png'],
-    });
-    const [idRef] = w['7']!.inputs.negative as [string, number];
-    const [idCombinado, saida] = w['7']!.inputs.positive as [string, number];
-    expect(saida).toBe(0);
-    const combinado = w[idCombinado]!;
-    expect(combinado.class_type).toBe('ConditioningCombine');
-
-    const [idInicio] = combinado.inputs.conditioning_1 as [string, number];
-    const [idResto] = combinado.inputs.conditioning_2 as [string, number];
-    expect(w[idInicio]).toEqual({
-      class_type: 'ConditioningSetTimestepRange',
-      inputs: { conditioning: [idRef, 0], start: 0, end: 0.35 },
-    });
-    expect(w[idResto]).toEqual({
-      class_type: 'ConditioningSetTimestepRange',
-      inputs: { conditioning: ['4', 0], start: 0.35, end: 1 },
-    });
-  });
-
   test('N referências: um único ReferenceMultiLatent com images.image0..N-1 na ordem declarada', () => {
     const base = templateFlux3();
     const imagens = ['a.png', 'b.png', 'c.png'];
     const w = montarPrompt(base, PROMPTS, { seed: 1, filenamePrefix: 'p', modelo: FLUX3, imagensReferenciaEnviadas: imagens });
-    expect(Object.keys(w).length).toBe(Object.keys(base).length + imagens.length + 4);
+    expect(Object.keys(w).length).toBe(Object.keys(base).length + imagens.length + 1);
     expect(Object.values(w).filter((n) => n.class_type === 'ReferenceMultiLatent')).toHaveLength(1);
 
-    const [idRef] = w['7']!.inputs.negative as [string, number];
+    const [idRef] = w['7']!.inputs.positive as [string, number];
     imagens.forEach((nome, indice) => {
       const [idLoad] = w[idRef]!.inputs[`images.image${indice}`] as [string, number];
       expect(w[idLoad]!.inputs.image).toBe(nome);
     });
+  });
+});
+
+describe('montarPrompt — modelo.referenceEnd', () => {
+  // [família, template, id do nó que recebe o positivo (CFGGuider no flux2, KSampler no flux3)]
+  const FAMILIAS: Array<[GeracaoArtModelo['familia'], () => PromptComfyUI, string]> = [
+    ['flux2', templateBase, '10'],
+    ['flux3', templateFlux3, '7'],
+  ];
+
+  test.each(FAMILIAS)('%s: referência em [0, 0.5] e texto puro em [0.5, 1], combinados no positivo', (familia, template, idSampler) => {
+    const w = montarPrompt(template(), PROMPTS, {
+      seed: 1,
+      filenamePrefix: 'p',
+      modelo: { familia, referenceEnd: 0.5 },
+      imagensReferenciaEnviadas: ['ref1.png'],
+    });
+    const [idCombinado] = w[idSampler]!.inputs.positive as [string, number];
+    const combinado = w[idCombinado]!;
+    expect(combinado.class_type).toBe('ConditioningCombine');
+
+    const inicio = w[(combinado.inputs.conditioning_1 as [string, number])[0]]!;
+    const resto = w[(combinado.inputs.conditioning_2 as [string, number])[0]]!;
+    expect(inicio.class_type).toBe('ConditioningSetTimestepRange');
+    expect([inicio.inputs.start, inicio.inputs.end]).toEqual([0, 0.5]);
+    const [idComReferencia] = inicio.inputs.conditioning as [string, number];
+    expect(w[idComReferencia]!.class_type).toMatch(/^Reference(Multi)?Latent$/);
+    expect(resto).toEqual({
+      class_type: 'ConditioningSetTimestepRange',
+      inputs: { conditioning: ['4', 0], start: 0.5, end: 1 },
+    });
+  });
+
+  test.each(FAMILIAS)('%s: referenceEnd 1 monta o mesmo grafo que sem o campo', (familia, template) => {
+    const opcoes = { seed: 1, filenamePrefix: 'p', imagensReferenciaEnviadas: ['ref1.png'] };
+    const semCampo = montarPrompt(template(), PROMPTS, { ...opcoes, modelo: { familia } });
+    const comUm = montarPrompt(template(), PROMPTS, { ...opcoes, modelo: { familia, referenceEnd: 1 } });
+    expect(comUm).toEqual(semCampo);
+  });
+
+  test.each(FAMILIAS)('%s: sem referência, referenceEnd não cria nó nenhum', (familia, template) => {
+    const base = template();
+    const w = montarPrompt(base, PROMPTS, { seed: 1, filenamePrefix: 'p', modelo: { familia, referenceEnd: 0.5 } });
+    expect(Object.keys(w).length).toBe(Object.keys(base).length);
   });
 });
 
