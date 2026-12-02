@@ -57,6 +57,12 @@ export interface OpcoesMontagem {
  * não precisa bater pixel a pixel com o latente principal. */
 const MEGAPIXELS_REFERENCIA = 1;
 
+/** Fração inicial dos passos em que o positivo do Flux.3 leva as referências
+ * (ver `ligarReferenciasFlux3`). 0,35 venceu o teste com 1 MP em todos os
+ * passos, 0,25 MP em todos os passos e sem referência; registro em
+ * `docs/history/2026-12-02-flux3-referencia-parcial.md`. */
+const FRACAO_DOS_PASSOS_COM_REFERENCIA_FLUX3 = 0.35;
+
 /** IDs dos nodes dinâmicos começam aqui, bem acima dos IDs fixos dos
  * templates (1–17) — evita colisão sem consultar o template. */
 const PRIMEIRO_ID_DINAMICO = 100;
@@ -190,7 +196,16 @@ function ligarReferenciasFlux2(workflow: PromptComfyUI, imagens: string[]): void
  * uma vez (padrão do template oficial "FLUX 3 Image Klein: editing"). As
  * chaves `pai.filho` são como a API do ComfyUI serializa as entradas
  * `DynamicCombo` (`resolution`) e `Autogrow` (`images`). A saída
- * `empty_latent` não é usada: o latente vem do `aspectRatio` da espécie. */
+ * `empty_latent` não é usada: o latente vem do `aspectRatio` da espécie.
+ *
+ * O positivo com referência vale só nos primeiros
+ * `FRACAO_DOS_PASSOS_COM_REFERENCIA_FLUX3` do sampling; no resto, o positivo
+ * só com texto (`ConditioningSetTimestepRange` + `ConditioningCombine`). O
+ * Flux.3 Klein é um modelo de edição e trata a referência como a imagem a
+ * editar: valendo até o fim, ela fixa rosto, roupa e detalhes, e o texto não
+ * consegue variar o indivíduo. No começo do sampling ela ainda passa
+ * composição, paleta e estilo. O negativo segue com referência em todos os
+ * passos, sem efeito no CFG 1 da distilled. */
 function ligarReferenciasFlux3(workflow: PromptComfyUI, imagens: string[]): void {
   const novoId = geradorDeIds();
   const entradasDeImagem: Record<string, Ligacao> = {};
@@ -214,6 +229,22 @@ function ligarReferenciasFlux3(workflow: PromptComfyUI, imagens: string[]): void
     },
   };
 
-  workflow[NODE_IDS_FLUX3.sampler]!.inputs.positive = [idReferencias, 0];
+  const idInicio = novoId();
+  workflow[idInicio] = {
+    class_type: 'ConditioningSetTimestepRange',
+    inputs: { conditioning: [idReferencias, 0], start: 0, end: FRACAO_DOS_PASSOS_COM_REFERENCIA_FLUX3 },
+  };
+  const idResto = novoId();
+  workflow[idResto] = {
+    class_type: 'ConditioningSetTimestepRange',
+    inputs: { conditioning: [NODE_IDS.positivo, 0], start: FRACAO_DOS_PASSOS_COM_REFERENCIA_FLUX3, end: 1 },
+  };
+  const idPositivo = novoId();
+  workflow[idPositivo] = {
+    class_type: 'ConditioningCombine',
+    inputs: { conditioning_1: [idInicio, 0], conditioning_2: [idResto, 0] },
+  };
+
+  workflow[NODE_IDS_FLUX3.sampler]!.inputs.positive = [idPositivo, 0];
   workflow[NODE_IDS_FLUX3.sampler]!.inputs.negative = [idReferencias, 1];
 }
