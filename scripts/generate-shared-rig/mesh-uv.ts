@@ -360,7 +360,7 @@ function reescreverPropriedades(
  * Vem de medição in-game, não de estimativa (ver
  * `scripts/measure-framing/ancora.json`): o topo do sprite de retrato cai em
  * `y_canvas ≈ 199`, então a faixa `0..199` do canvas — 20,4% da altura — não
- * chega à tela em nenhum dos 122 contextos de UI do jogo.
+ * chega à tela em nenhum dos 126 contextos de UI do jogo.
  *
  * O valor usado é 195, e não 199, porque as linhas de vértice do plano caem em
  * `y_canvas` 2, 97, **195**, 293… A linha 195 está 4 px acima do limite

@@ -115,10 +115,10 @@ mesma espécie**, porque cada PNG enquadra uma quantidade diferente de corpo. N�
 coisas: da cabeça à cintura são ~3 alturas de cabeça, e isso não cabe entre y=144 e y=780 com a cabeça no
 tamanho que o guia dá. Escolher `altura` é aceitar o personagem menor em troca do elemento visível.
 
-Vale conferir contra a janela real de UI antes de decidir: dos 122 contextos medidos por
-`scripts/measure-framing/`, só **36% mostram até a borda inferior** do canvas — a base visível mediana é
-y≈725. Um elemento que o `modo` traz pra y≈690 aparece em 94% dos contextos; um que fica em y=780 aparece em
-pouco mais de um terço.
+Vale conferir contra a janela real de UI antes de decidir: dos 126 contextos medidos por
+`scripts/measure-framing/`, só **36% mostram até a borda inferior** do canvas — entre os 97 que recortam o
+retrato, a base visível mediana é y≈725. Um elemento que o `modo` traz pra y≈690 aparece em 94% dos contextos;
+um que fica em y=780 aparece em pouco mais de um terço.
 
 ## Portraits e Portrait Groups (mecânica vanilla)
 
