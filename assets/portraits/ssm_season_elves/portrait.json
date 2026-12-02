@@ -1,0 +1,534 @@
+{
+  "name": "season_elves",
+  "rig": "ssm_shared",
+  "ancora": "cabeca",
+  "species_classes": [
+    "PLANT",
+    "HUM"
+  ],
+  "categories": [
+    "plantoids",
+    "humanoids"
+  ],
+  "counts": {
+    "male": 12,
+    "female": 12
+  },
+  "geracaoArt": {
+    "base": {
+      "species": {
+        "archetype": "Elf",
+        "template": "<species.archetype>, forest elf, fey humanoid whose body follows the seasons, long pointed elf ears"
+      },
+      "person": {
+        "extra": "youthful ageless elven face, beautiful delicate refined features, smooth flawless skin, soft serene expression, a distinct individual with their own face and outfit"
+      }
+    },
+    "modelo": {
+      "familia": "flux2",
+      "aspectRatio": "2:3",
+      "referenceEnd": 0.5
+    },
+    "male": {
+      "person": {
+        "gender": "Male"
+      },
+      "hair": {
+        "extra": "small symmetrical branching deer antlers growing from the head just above the hairline, short antlers with two or three small tines each"
+      },
+      "torso": {
+        "state": "FullyCovered"
+      },
+      "variantes": {
+        "001": {
+          "person": {
+            "age": 20,
+            "body_shape": "Athletic"
+          },
+          "hair": {
+            "style": "Long Wavy",
+            "primary_color": "Brown",
+            "template": "([<hair.primary_color> ][<hair.style> ]hair[ with <hair.secondary_color> highlights]), (long flowing wavy hair falling past the shoulders, soft loose waves:1.2)",
+            "extra": "pink blossoms on the antlers"
+          },
+          "eyes": {
+            "color": "Green"
+          },
+          "torso": {
+            "template": "long-sleeved elven tunic in fresh spring greens and soft pinks, budding vine embroidery, leather shoulder guards and bracers"
+          },
+          "referenceImage": "assets/portraits/ssm_season_elves/reference/primavera_male.png"
+        },
+        "002": {
+          "person": {
+            "age": 24,
+            "body_shape": "Slim"
+          },
+          "hair": {
+            "style": "Long Straight",
+            "primary_color": "Brown",
+            "template": "([<hair.primary_color> ][<hair.style> ]hair[ with <hair.secondary_color> highlights]), (long sleek perfectly straight hair falling past the shoulders, smooth straight strands:1.2)",
+            "extra": "fresh green buds and young leaves on the antlers"
+          },
+          "eyes": {
+            "color": "Hazel"
+          },
+          "torso": {
+            "template": "light long-sleeved coat in fresh spring greens and soft pinks, young leaf and petal embroidery, leather shoulder guards and bracers"
+          },
+          "referenceImage": "assets/portraits/ssm_season_elves/reference/primavera_male.png"
+        },
+        "003": {
+          "person": {
+            "age": 24,
+            "body_shape": "Slim"
+          },
+          "hair": {
+            "style": "Short",
+            "primary_color": "Brown",
+            "template": "([<hair.primary_color> ][<hair.style> ]hair[ with <hair.secondary_color> highlights]), (short cropped hair cut above the ears and the nape, neck fully visible, short hairstyle:1.3)",
+            "extra": "small white spring flowers on the antlers"
+          },
+          "eyes": {
+            "color": "Green"
+          },
+          "torso": {
+            "template": "layered linen shirt with a fitted vest in fresh spring greens and soft pinks, cherry blossom embroidery, leather shoulder guards and bracers"
+          },
+          "referenceImage": "assets/portraits/ssm_season_elves/reference/primavera_male.png"
+        },
+        "004": {
+          "person": {
+            "age": 25,
+            "body_shape": "Athletic",
+            "extra": "sun-tanned skin"
+          },
+          "hair": {
+            "style": "Long Wavy",
+            "primary_color": "Blonde",
+            "template": "([<hair.primary_color> ][<hair.style> ]hair[ with <hair.secondary_color> highlights]), (long flowing wavy hair falling past the shoulders, soft loose waves:1.2)",
+            "extra": "lush summer vines on the antlers"
+          },
+          "eyes": {
+            "color": "Hazel"
+          },
+          "torso": {
+            "state": "TorsoCoveredArmsBare",
+            "template": "sleeveless wrap vest in warm golds and sunny yellows, sunflower embroidery, leather shoulder guards and bracers"
+          },
+          "referenceImage": "assets/portraits/ssm_season_elves/reference/verao_male.png"
+        },
+        "005": {
+          "person": {
+            "age": 24,
+            "body_shape": "Slim",
+            "extra": "sun-tanned skin"
+          },
+          "hair": {
+            "style": "Long Straight",
+            "primary_color": "Blonde",
+            "template": "([<hair.primary_color> ][<hair.style> ]hair[ with <hair.secondary_color> highlights]), (long sleek perfectly straight hair falling past the shoulders, smooth straight strands:1.2)",
+            "extra": "green leaves and small yellow flowers on the antlers"
+          },
+          "eyes": {
+            "color": "Amber"
+          },
+          "torso": {
+            "state": "TorsoCoveredArmsBare",
+            "template": "sleeveless tunic with a draped sash in warm golds and sunny yellows, wheat ear embroidery, leather shoulder guards and bracers"
+          },
+          "referenceImage": "assets/portraits/ssm_season_elves/reference/verao_male.png"
+        },
+        "006": {
+          "person": {
+            "age": 25,
+            "body_shape": "Athletic",
+            "extra": "sun-tanned skin"
+          },
+          "hair": {
+            "style": "Short",
+            "primary_color": "Blonde",
+            "template": "([<hair.primary_color> ][<hair.style> ]hair[ with <hair.secondary_color> highlights]), (short cropped hair cut above the ears and the nape, neck fully visible, short hairstyle:1.3)",
+            "extra": "tiny sunflowers and leaves on the antlers"
+          },
+          "eyes": {
+            "color": "Amber"
+          },
+          "torso": {
+            "state": "TorsoCoveredArmsBare",
+            "template": "sleeveless elven robe in warm golds and sunny yellows, sun motif embroidery, leather shoulder guards and bracers"
+          },
+          "referenceImage": "assets/portraits/ssm_season_elves/reference/verao_male.png"
+        },
+        "007": {
+          "person": {
+            "age": 21,
+            "body_shape": "Athletic"
+          },
+          "hair": {
+            "style": "Long Wavy",
+            "primary_color": "Copper",
+            "template": "([<hair.primary_color> ][<hair.style> ]hair[ with <hair.secondary_color> highlights]), (long flowing wavy hair falling past the shoulders, soft loose waves:1.2)",
+            "extra": "hanging acorns and dry leaves on the antlers"
+          },
+          "eyes": {
+            "color": "Amber"
+          },
+          "torso": {
+            "template": "long-sleeved elven tunic in rust orange, burnt orange and burgundy, oak leaf embroidery, leather shoulder guards and bracers"
+          },
+          "referenceImage": "assets/portraits/ssm_season_elves/reference/outono_male.png"
+        },
+        "008": {
+          "person": {
+            "age": 24,
+            "body_shape": "Athletic"
+          },
+          "hair": {
+            "style": "Long Straight",
+            "primary_color": "Copper",
+            "template": "([<hair.primary_color> ][<hair.style> ]hair[ with <hair.secondary_color> highlights]), (long sleek perfectly straight hair falling past the shoulders, smooth straight strands:1.2)",
+            "extra": "red berries and maple leaves on the antlers"
+          },
+          "eyes": {
+            "color": "Brown"
+          },
+          "torso": {
+            "template": "long fitted coat in rust orange, burnt orange and burgundy, acorn and vine embroidery, leather shoulder guards and bracers"
+          },
+          "referenceImage": "assets/portraits/ssm_season_elves/reference/outono_male.png"
+        },
+        "009": {
+          "person": {
+            "age": 21,
+            "body_shape": "Slim"
+          },
+          "hair": {
+            "style": "Short",
+            "primary_color": "Copper",
+            "template": "([<hair.primary_color> ][<hair.style> ]hair[ with <hair.secondary_color> highlights]), (short cropped hair cut above the ears and the nape, neck fully visible, short hairstyle:1.3)",
+            "extra": "red and ochre autumn leaves on the antlers"
+          },
+          "eyes": {
+            "color": "Brown"
+          },
+          "torso": {
+            "template": "layered tunic with a short mantle in rust orange, burnt orange and burgundy, maple leaf embroidery, leather shoulder guards and bracers"
+          },
+          "referenceImage": "assets/portraits/ssm_season_elves/reference/outono_male.png"
+        },
+        "010": {
+          "person": {
+            "age": 24,
+            "body_shape": "Athletic"
+          },
+          "hair": {
+            "style": "Long Wavy",
+            "primary_color": "Silver",
+            "template": "([<hair.primary_color> ][<hair.style> ]hair[ with <hair.secondary_color> highlights]), (long flowing wavy hair falling past the shoulders, soft loose waves:1.2)",
+            "extra": "frost and small icicles on the antlers"
+          },
+          "eyes": {
+            "color": "Blue"
+          },
+          "torso": {
+            "template": "long fur-trimmed coat in pine green, ivory and silver, frost vine embroidery, leather shoulder guards and bracers"
+          },
+          "referenceImage": "assets/portraits/ssm_season_elves/reference/inverno_male.png"
+        },
+        "011": {
+          "person": {
+            "age": 23,
+            "body_shape": "Slim"
+          },
+          "hair": {
+            "style": "Long Straight",
+            "primary_color": "Silver",
+            "template": "([<hair.primary_color> ][<hair.style> ]hair[ with <hair.secondary_color> highlights]), (long sleek perfectly straight hair falling past the shoulders, smooth straight strands:1.2)",
+            "extra": "pine sprigs dusted with snow on the antlers"
+          },
+          "eyes": {
+            "color": "Blue"
+          },
+          "torso": {
+            "template": "layered tunic with a fur cloak in pine green, ivory and silver, pine branch embroidery, leather shoulder guards and bracers"
+          },
+          "referenceImage": "assets/portraits/ssm_season_elves/reference/inverno_male.png"
+        },
+        "012": {
+          "person": {
+            "age": 25,
+            "body_shape": "Slim"
+          },
+          "hair": {
+            "style": "Short",
+            "primary_color": "Silver",
+            "template": "([<hair.primary_color> ][<hair.style> ]hair[ with <hair.secondary_color> highlights]), (short cropped hair cut above the ears and the nape, neck fully visible, short hairstyle:1.3)",
+            "extra": "sprigs of holly with red berries on the antlers"
+          },
+          "eyes": {
+            "color": "Gray"
+          },
+          "torso": {
+            "template": "high-collared tunic with a fur mantle in pine green, ivory and silver, snowflake embroidery, leather shoulder guards and bracers"
+          },
+          "referenceImage": "assets/portraits/ssm_season_elves/reference/inverno_male.png",
+          "seed": 2499323721
+        }
+      }
+    },
+    "female": {
+      "person": {
+        "gender": "Female"
+      },
+      "hair": {
+        "extra": "two slender short curved horns growing from the head"
+      },
+      "torso": {
+        "state": "PartiallyCovered"
+      },
+      "variantes": {
+        "001": {
+          "person": {
+            "age": 21,
+            "body_shape": "Hourglass"
+          },
+          "hair": {
+            "style": "Long Wavy",
+            "primary_color": "Blonde",
+            "secondary_color": "Copper",
+            "template": "([<hair.primary_color> ][<hair.style> ]hair[ with <hair.secondary_color> highlights]), (long flowing wavy hair falling past the shoulders, soft loose waves:1.2)",
+            "extra": "pink blossoms around the horns"
+          },
+          "eyes": {
+            "color": "Hazel"
+          },
+          "torso": {
+            "template": "wrap dress with open sleeves in fresh spring greens and soft pinks, budding vine embroidery, leather shoulder guards and bracers"
+          },
+          "referenceImage": "assets/portraits/ssm_season_elves/reference/primavera_female.png"
+        },
+        "002": {
+          "person": {
+            "age": 23,
+            "body_shape": "Hourglass"
+          },
+          "hair": {
+            "style": "Long Straight",
+            "primary_color": "Blonde",
+            "secondary_color": "Copper",
+            "template": "([<hair.primary_color> ][<hair.style> ]hair[ with <hair.secondary_color> highlights]), (long sleek perfectly straight hair falling past the shoulders, smooth straight strands:1.2)",
+            "extra": "fresh green buds and young leaves around the horns"
+          },
+          "eyes": {
+            "color": "Green"
+          },
+          "torso": {
+            "template": "light layered gown in fresh spring greens and soft pinks, young leaf and petal embroidery, leather shoulder guards and bracers"
+          },
+          "referenceImage": "assets/portraits/ssm_season_elves/reference/primavera_female.png"
+        },
+        "003": {
+          "person": {
+            "age": 21,
+            "body_shape": "Hourglass"
+          },
+          "hair": {
+            "style": "Short",
+            "primary_color": "Blonde",
+            "secondary_color": "Copper",
+            "template": "([<hair.primary_color> ][<hair.style> ]hair[ with <hair.secondary_color> highlights]), (short cropped hair cut above the ears and the nape, neck fully visible, short hairstyle:1.3)",
+            "extra": "small white spring flowers around the horns"
+          },
+          "eyes": {
+            "color": "Green"
+          },
+          "torso": {
+            "template": "flowing elven dress with a V neckline in fresh spring greens and soft pinks, cherry blossom embroidery, leather shoulder guards and bracers"
+          },
+          "referenceImage": "assets/portraits/ssm_season_elves/reference/primavera_female.png"
+        },
+        "004": {
+          "person": {
+            "age": 21,
+            "body_shape": "Hourglass",
+            "extra": "sun-tanned skin"
+          },
+          "hair": {
+            "style": "Long Wavy",
+            "primary_color": "Blonde",
+            "template": "([<hair.primary_color> ][<hair.style> ]hair[ with <hair.secondary_color> highlights]), (long flowing wavy hair falling past the shoulders, soft loose waves:1.2)",
+            "extra": "lush summer vines around the horns"
+          },
+          "eyes": {
+            "color": "Amber"
+          },
+          "torso": {
+            "template": "airy gown with sheer sleeves in warm golds and sunny yellows, sunflower embroidery, leather shoulder guards and bracers"
+          },
+          "referenceImage": "assets/portraits/ssm_season_elves/reference/verao_female.png"
+        },
+        "005": {
+          "person": {
+            "age": 23,
+            "body_shape": "Slim",
+            "extra": "sun-tanned skin"
+          },
+          "hair": {
+            "style": "Long Straight",
+            "primary_color": "Blonde",
+            "template": "([<hair.primary_color> ][<hair.style> ]hair[ with <hair.secondary_color> highlights]), (long sleek perfectly straight hair falling past the shoulders, smooth straight strands:1.2)",
+            "extra": "green leaves and small yellow flowers around the horns"
+          },
+          "eyes": {
+            "color": "Hazel"
+          },
+          "torso": {
+            "template": "wrap dress with open shoulders in warm golds and sunny yellows, wheat ear embroidery, leather shoulder guards and bracers"
+          },
+          "referenceImage": "assets/portraits/ssm_season_elves/reference/verao_female.png"
+        },
+        "006": {
+          "person": {
+            "age": 25,
+            "body_shape": "Slim",
+            "extra": "sun-tanned skin"
+          },
+          "hair": {
+            "style": "Short",
+            "primary_color": "Blonde",
+            "template": "([<hair.primary_color> ][<hair.style> ]hair[ with <hair.secondary_color> highlights]), (short cropped hair cut above the ears and the nape, neck fully visible, short hairstyle:1.3)",
+            "extra": "tiny sunflowers and leaves around the horns"
+          },
+          "eyes": {
+            "color": "Amber"
+          },
+          "torso": {
+            "template": "flowing dress with a sweetheart neckline in warm golds and sunny yellows, sun motif embroidery, leather shoulder guards and bracers"
+          },
+          "referenceImage": "assets/portraits/ssm_season_elves/reference/verao_female.png"
+        },
+        "007": {
+          "person": {
+            "age": 24,
+            "body_shape": "Hourglass"
+          },
+          "hair": {
+            "style": "Long Wavy",
+            "primary_color": "Red",
+            "secondary_color": "Burgundy",
+            "template": "([<hair.primary_color> ][<hair.style> ]hair[ with <hair.secondary_color> highlights]), (long flowing wavy hair falling past the shoulders, soft loose waves:1.2)",
+            "extra": "red berries and maple leaves around the horns"
+          },
+          "eyes": {
+            "color": "Brown"
+          },
+          "torso": {
+            "template": "dress with a V neckline in rust orange, burnt orange and burgundy, acorn and vine embroidery, leather shoulder guards and bracers"
+          },
+          "referenceImage": "assets/portraits/ssm_season_elves/reference/outono_female.png"
+        },
+        "008": {
+          "person": {
+            "age": 22,
+            "body_shape": "Hourglass"
+          },
+          "hair": {
+            "style": "Long Straight",
+            "primary_color": "Red",
+            "secondary_color": "Burgundy",
+            "template": "([<hair.primary_color> ][<hair.style> ]hair[ with <hair.secondary_color> highlights]), (long sleek perfectly straight hair falling past the shoulders, smooth straight strands:1.2)",
+            "extra": "red and ochre autumn leaves around the horns"
+          },
+          "eyes": {
+            "color": "Amber"
+          },
+          "torso": {
+            "template": "layered gown with slit sleeves in rust orange, burnt orange and burgundy, oak leaf embroidery, leather shoulder guards and bracers"
+          },
+          "referenceImage": "assets/portraits/ssm_season_elves/reference/outono_female.png"
+        },
+        "009": {
+          "person": {
+            "age": 25,
+            "body_shape": "Hourglass"
+          },
+          "hair": {
+            "style": "Short",
+            "primary_color": "Red",
+            "secondary_color": "Burgundy",
+            "template": "([<hair.primary_color> ][<hair.style> ]hair[ with <hair.secondary_color> highlights]), (short cropped hair cut above the ears and the nape, neck fully visible, short hairstyle:1.3)",
+            "extra": "hanging acorns and dry leaves around the horns"
+          },
+          "eyes": {
+            "color": "Brown"
+          },
+          "torso": {
+            "template": "wrap dress in rust orange, burnt orange and burgundy, maple leaf embroidery, leather shoulder guards and bracers"
+          },
+          "referenceImage": "assets/portraits/ssm_season_elves/reference/outono_female.png"
+        },
+        "010": {
+          "person": {
+            "age": 22,
+            "body_shape": "Hourglass"
+          },
+          "hair": {
+            "style": "Long Wavy",
+            "primary_color": "Platinum",
+            "template": "([<hair.primary_color> ][<hair.style> ]hair[ with <hair.secondary_color> highlights]), (long flowing wavy hair falling past the shoulders, soft loose waves:1.2)",
+            "extra": "frost and small icicles around the horns"
+          },
+          "eyes": {
+            "color": "Blue"
+          },
+          "torso": {
+            "state": "FullyCovered",
+            "template": "layered gown with a fur shawl in pine green, ivory and silver, pine branch embroidery, leather shoulder guards and bracers"
+          },
+          "referenceImage": "assets/portraits/ssm_season_elves/reference/inverno_female.png"
+        },
+        "011": {
+          "person": {
+            "age": 25,
+            "body_shape": "Slim"
+          },
+          "hair": {
+            "style": "Long Straight",
+            "primary_color": "Platinum",
+            "template": "([<hair.primary_color> ][<hair.style> ]hair[ with <hair.secondary_color> highlights]), (long sleek perfectly straight hair falling past the shoulders, smooth straight strands:1.2)",
+            "extra": "pine sprigs dusted with snow around the horns"
+          },
+          "eyes": {
+            "color": "Blue"
+          },
+          "torso": {
+            "state": "FullyCovered",
+            "template": "long-sleeved fur-trimmed dress in pine green, ivory and silver, snowflake embroidery, leather shoulder guards and bracers"
+          },
+          "referenceImage": "assets/portraits/ssm_season_elves/reference/inverno_female.png"
+        },
+        "012": {
+          "person": {
+            "age": 25,
+            "body_shape": "Hourglass"
+          },
+          "hair": {
+            "style": "Short",
+            "primary_color": "Platinum",
+            "template": "([<hair.primary_color> ][<hair.style> ]hair[ with <hair.secondary_color> highlights]), (short cropped hair cut above the ears and the nape, neck fully visible, short hairstyle:1.3)",
+            "extra": "sprigs of holly with red berries around the horns"
+          },
+          "eyes": {
+            "color": "Gray"
+          },
+          "torso": {
+            "state": "FullyCovered",
+            "template": "high-collared gown with a fur mantle in pine green, ivory and silver, frost vine embroidery, leather shoulder guards and bracers"
+          },
+          "referenceImage": "assets/portraits/ssm_season_elves/reference/inverno_female.png"
+        }
+      }
+    }
+  }
+}

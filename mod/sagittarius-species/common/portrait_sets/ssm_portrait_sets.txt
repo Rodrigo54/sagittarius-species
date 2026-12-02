@@ -63,6 +63,17 @@ ssm_humanoids = {
       "ssm_necron"
     }
   }
+  conditional_portraits = {
+    randomizable = {
+      has_plantoids = no
+    }
+    playable = {
+      always = yes
+    }
+    portraits = {
+      "ssm_season_elves"
+    }
+  }
 }
 
 ssm_humanoids_cybernetics = {
@@ -139,6 +150,17 @@ ssm_plantoids = {
     }
     portraits = {
       "ssm_green_elves"
+    }
+  }
+  conditional_portraits = {
+    randomizable = {
+      has_plantoids = yes
+    }
+    playable = {
+      has_plantoids = yes
+    }
+    portraits = {
+      "ssm_season_elves"
     }
   }
 }
