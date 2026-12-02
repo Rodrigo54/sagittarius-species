@@ -173,18 +173,24 @@ const ROTULO_ORIGEM_SEED: Record<OrigemSeed, string> = {
   deterministica: 'determinística',
 };
 
-async function gerarVariante(
-  slug: string,
-  genero: GeneroAlvo,
-  chave: string,
-  prompts: { positive: string; negative: string },
-  seed: number,
-  origemSeed: OrigemSeed,
-  template: PromptComfyUI,
-  pastaDestino: string,
-  modelo: GeracaoArtModelo,
-  imagensReferenciaEnviadas: string[] | undefined
-): Promise<void> {
+/** Tudo o que uma variante precisa pra virar um PNG em staging. */
+interface OpcoesGeracao {
+  slug: string;
+  genero: GeneroAlvo;
+  chave: string;
+  prompts: { positive: string; negative: string };
+  seed: number;
+  origemSeed: OrigemSeed;
+  template: PromptComfyUI;
+  modelo: GeracaoArtModelo;
+  /** Nomes já enviados ao `input/` do ComfyUI; undefined = sem referência. */
+  imagensReferenciaEnviadas: string[] | undefined;
+  pastaDestino: string;
+}
+
+async function gerarVariante(opcoes: OpcoesGeracao): Promise<void> {
+  const { slug, genero, chave, prompts, seed, origemSeed, template, modelo, imagensReferenciaEnviadas, pastaDestino } =
+    opcoes;
   const filenamePrefix = `ssm_${slug.replace(/^ssm_/, '')}_${genero}_${chave}`;
   const prompt = montarPrompt(template, prompts, { seed, filenamePrefix, modelo, imagensReferenciaEnviadas });
 
@@ -298,18 +304,18 @@ async function main(): Promise<void> {
     const { seed: seedFinal, origem: origemSeed } = resolverSeed(seed, camposVariante.seed, seedDeterministica(slug, genero, chave));
     const caminhosReferenciaVariante = camposVariante.referenceImage ? [camposVariante.referenceImage] : (bloco.referenceImage ?? []);
     const imagensReferenciaEnviadas = await resolverImagensReferencia(caminhosReferenciaVariante, `${genero}/${chave}`);
-    await gerarVariante(
+    await gerarVariante({
       slug,
       genero,
       chave,
       prompts,
-      seedFinal,
+      seed: seedFinal,
       origemSeed,
       template,
-      pastaStagingGenero,
       modelo,
-      imagensReferenciaEnviadas.length > 0 ? imagensReferenciaEnviadas : undefined
-    );
+      imagensReferenciaEnviadas: imagensReferenciaEnviadas.length > 0 ? imagensReferenciaEnviadas : undefined,
+      pastaDestino: pastaStagingGenero,
+    });
 
     // Só depois de o PNG existir em disco: se o ComfyUI falhar no meio (ou o
     // usuário interromper), o portrait.json não é tocado e não sobra seed
