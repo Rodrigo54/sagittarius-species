@@ -240,8 +240,10 @@ Modelos instalados, mapeamento de pastas e pegadinhas encontradas ao configurar 
   pacote ComfyUI).
 - **Launch args**: `--preview-method auto`, `--use-pytorch-cross-attention`; sem `--lowvram`/`--cpu`/`--directml`
   — o gerenciamento automático de VRAM do ComfyUI (offload pra RAM) dá conta sem precisar mexer nessas flags.
-- **Hugging Face**: usuário autenticado via `hf`/`huggingface-cli`, token em `~/.cache/huggingface/token`,
-  visível tanto pro Python de sistema quanto pro venv do ComfyUI. **Login ≠ acesso a repositório gated** — mesmo
+- **Hugging Face**: usuário autenticado via `hf`/`huggingface-cli`. A variável de ambiente de usuário
+  `HF_HOME=D:\.cache\huggingface` move o cache inteiro do HF para fora do perfil, então o token fica em
+  `D:\.cache\huggingface\token` (não em `~/.cache/huggingface/`), visível tanto pro Python de sistema quanto pro
+  venv do ComfyUI. **Login ≠ acesso a repositório gated** — mesmo
   autenticado, é preciso visitar a página do modelo gated no site e clicar em "Agree and access repository"
   manualmente antes de baixar (caso de `black-forest-labs/FLUX.1-dev`).
 
@@ -402,7 +404,8 @@ explicitamente.
    contém nenhum nó de saída".
 8. **Custom node novo → reiniciar o ComfyUI** antes de tentar usar (não é hot-reload).
 9. **Downloads grandes**: rodar em background e monitorar via tamanho do arquivo `.incomplete` no cache do HF
-   (`~/.cache/huggingface/hub/models--ORG--REPO/blobs/*.incomplete`) — evita bloquear a conversa esperando.
+   (`$HF_HOME/hub/models--ORG--REPO/blobs/*.incomplete`, ou seja `D:\.cache\huggingface\hub\...`) — evita
+   bloquear a conversa esperando.
 
 Nenhuma informação sensível (tokens, senhas) fica registrada aqui — só o fato de que a autenticação HF já está
 configurada e onde.

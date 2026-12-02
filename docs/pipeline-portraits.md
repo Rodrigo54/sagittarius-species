@@ -47,7 +47,7 @@ arte-fonte e mod publicado usam o mesmo nome, sem troca de prefixo entre um e ou
    ela é no jogo e em que abas aparece; quem consome é o `generate-taxonomy` (veja
    `docs/pipeline-taxonomy.md`). A origem da arte é sempre declarada: `geracaoArt` (receita do `bun run art`,
    veja `docs/pipeline-generate-art.md`) ou `"legado": true` (arte que não passou por esse pipeline) — uma das
-   duas, nunca ambas. Espécies
+   duas, nunca ambas.
    **`counts` é a fonte única dos gêneros da espécie**: as chaves declaradas dizem se ela tem gênero
    (`male` + `female`) ou não (`genderless`), e são exatamente os nomes das subpastas onde os PNGs `NNN.png`
    vivem — `assets/portraits/ssm_<espécie>/<gênero>/`. Não há campo booleano separado dizendo isso, e as duas
