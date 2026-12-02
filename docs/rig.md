@@ -168,7 +168,7 @@ O número importa porque define o **teto permanente da composição** de toda ar
 bem diferentes:
 
 **Parte derivável dos arquivos (grátis, e se revalida a cada patch).** `scripts/measure-framing/index.ts`
-percorre os `.gui` do jogo e resolve **122 contextos**, gravando `contextos.json` — roda de novo a cada patch da
+percorre os `.gui` do jogo e resolve **126 contextos**, gravando `contextos.json` — roda de novo a cada patch da
 Paradox, sem precisar do jogo aberto. Armadilhas que custaram erro e estão cobertas por teste:
 
 - **Deslocamento de ancestral só conta depois que existe um recorte.** Acima do container que recorta, mover um
@@ -201,7 +201,7 @@ Achados que importam mais que os números em si:
    escolha do canvas quase quadrado, e obriga qualquer canvas novo a preservar a proporção.
 3. **As variantes de `portraitType` não mudam a câmera.** Um ajuste feito sobre um contexto `close_up` prevê
    corretamente a escala de um contexto `gamesetup_mask` cujo `scale` de 0,8 foi lido do `.gui` e nunca entrou
-   na conta. Uma âncora só serve para os 122 contextos.
+   na conta. Uma âncora só serve para os 126 contextos.
 4. Em X a câmera captura **mais largo que a textura** (`x_canvas = 0` cai em `x_sprite = 45`), então o canvas
    inteiro entra no quadro e **não há faixa morta horizontal a recuperar** — apertar a UV em U cortaria o
    enquadramento em vez de recuperar resolução.

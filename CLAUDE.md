@@ -74,7 +74,7 @@ bun run publish-workshop -- [-m|--metadata-only]   # bun scripts/publish-worksho
   do quadro de retrato era estimado a olho em screenshots, e esse número define o teto permanente da composição
   de toda arte futura — veja "Enquadramento" em `docs/rig.md`:
   - `scripts/measure-framing/index.ts` — deriva dos `.gui` do Stellaris a janela visível do retrato em cada
-    contexto de UI (122 contextos), gravando `contextos.json`. **Se revalida sozinho** a cada patch da Paradox:
+    contexto de UI (126 contextos), gravando `contextos.json`. **Se revalida sozinho** a cada patch da Paradox:
     é só rodar de novo. A instalação vem de `STELLARIS_PATH` no `.env` (aceita override por argumento).
   - `scripts/measure-framing/medir-prints.ts` — lê screenshots com a arte de calibração instalada e mede a
     relação entre coordenadas do sprite e do canvas. É a única etapa que exige o jogo aberto; o resultado está
@@ -171,7 +171,7 @@ Trocar o rig de uma espécie é só editar `rig` no `portrait.json` e rodar `bun
 migração.
 
 O enquadramento em si (qual pedaço do canvas de textura a câmera de retrato mostra) é **declarado nos `.gui`
-do jogo**, não uma câmera opaca — `scripts/measure-framing/index.ts` deriva isso pros **122 contextos** de UI e
+do jogo**, não uma câmera opaca — `scripts/measure-framing/index.ts` deriva isso pros **126 contextos** de UI e
 se revalida sozinho a cada patch da Paradox; só a relação sprite↔canvas exigiu medir in-game uma vez
 (`y_canvas ≈ 199` é o topo do sprite no canvas antigo de 976 — a faixa acima nunca chega à tela).
 
