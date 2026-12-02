@@ -5,13 +5,13 @@ import { ErroCoberturaDeCampo, validarEspecie } from './validacao';
 
 /** Fixtures montadas na mão (não lidas de `assets/`) — o teste é sobre as
  * duas regras de validação, não sobre o conteúdo das espécies do produto. */
-function especie(geracaoArt: PortraitConfig['geracaoArt']): PortraitConfig {
+function especie(geracaoArt: Omit<NonNullable<PortraitConfig['geracaoArt']>, 'modelo'>): PortraitConfig {
   return {
     name: 'fixture',
     species_classes: ['HUM'],
     categories: ['humanoids'],
     counts: { male: 1, female: 1 },
-    geracaoArt,
+    geracaoArt: { modelo: { familia: 'flux2' }, ...geracaoArt },
   } as PortraitConfig;
 }
 
@@ -158,6 +158,7 @@ describe('validarEspecie — escopo', () => {
       categories: ['humanoids'],
       counts: { male: 2, female: 1 },
       geracaoArt: {
+        modelo: { familia: 'flux2' },
         base: { species: { archetype: 'Human' }, torso: { state: 'FullyCovered' } },
         male: {
           person: { gender: 'Male' },
@@ -176,6 +177,7 @@ describe('validarEspecie — escopo', () => {
       categories: ['humanoids'],
       counts: { male: 3, female: 3 },
       geracaoArt: {
+        modelo: { familia: 'flux2' },
         base: { species: { archetype: 'Human' }, torso: { state: 'FullyCovered', template: 'plain armor' } },
         male: {
           person: { gender: 'Male' },

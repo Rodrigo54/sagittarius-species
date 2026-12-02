@@ -165,6 +165,11 @@
       ],
       "description": "Quantidade de variantes por gênero — precisa bater exato com os PNGs encontrados em assets/portraits/ssm_<name>/<gênero>/. As chaves declaradas SÃO os gêneros da espécie: {male, female} para espécie com gênero, {genderless} para espécie sem."
     },
+    "legado": {
+      "description": "Marca que a arte desta espécie não passou pelo pipeline de geração (bun run art). Obrigatório quando não há geracaoArt, proibido quando há.",
+      "type": "boolean",
+      "const": true
+    },
     "geracaoArt": {
       "type": "object",
       "properties": {
@@ -736,8 +741,16 @@
         "modelo": {
           "type": "object",
           "properties": {
+            "familia": {
+              "type": "string",
+              "enum": [
+                "flux2",
+                "flux3"
+              ],
+              "description": "Família do modelo: \"flux2\" (Flux.2 Klein 4B — distilled ou base) ou \"flux3\" (Flux.3 Image Klein, só distilled). Obrigatório: escolhe o template de workflow junto com variant."
+            },
             "variant": {
-              "description": "\"distilled\" (4 passos, CFG=1, o negativo é descartado via ConditioningZeroOut — padrão) ou \"base\" (20 passos, CFG=5, negativo real; ~5x mais lento, para o lote final quando a qualidade extra compensar). Ausente = \"distilled\".",
+              "description": "\"distilled\" (poucos passos, CFG=1, o negativo é descartado via ConditioningZeroOut — padrão) ou \"base\" (só flux2: 20 passos, CFG=5, negativo real; ~5x mais lento, para o lote final quando a qualidade extra compensar). Ausente = \"distilled\".",
               "type": "string",
               "enum": [
                 "distilled",
@@ -745,24 +758,27 @@
               ]
             },
             "steps": {
-              "description": "Passos do sampler (Flux2Scheduler). Ausente mantém o padrão da variante (\"distilled\"=4, \"base\"=20).",
+              "description": "Passos do sampler. Ausente mantém o padrão da família/variante (flux2 distilled=4, flux2 base=20, flux3 distilled=16).",
               "type": "integer",
               "exclusiveMinimum": 0,
               "maximum": 9007199254740991
             },
             "cfg": {
-              "description": "CFG scale do CFGGuider. Ausente mantém o padrão da variante (\"distilled\"=1 — CFG≠1 nessa variante tende a degradar a qualidade, já que a guidance foi destilada nos pesos —, \"base\"=5).",
+              "description": "CFG scale. Ausente mantém o padrão da família/variante (flux2 distilled=1, flux2 base=5, flux3 distilled=1 — CFG≠1 numa distilled tende a degradar a qualidade, já que a guidance foi destilada nos pesos).",
               "type": "number",
               "exclusiveMinimum": 0
             },
             "aspectRatio": {
-              "description": "Proporção largura:altura livre (ex.: \"2:3\", \"4:5\", \"1:1\") — width/height são derivados preservando a contagem de megapixels do quadrado 1024x1024 (padrão do Flux.2 Klein), arredondados pro múltiplo de 16 mais próximo. Ausente = \"1:1\".",
+              "description": "Proporção largura:altura livre (ex.: \"2:3\", \"4:5\", \"1:1\") — width/height são derivados preservando a contagem de megapixels do quadrado 1024x1024, arredondados pro múltiplo de 16 mais próximo. Ausente = \"1:1\".",
               "type": "string",
               "pattern": "^\\d+:\\d+$"
             }
           },
+          "required": [
+            "familia"
+          ],
           "additionalProperties": false,
-          "description": "Configuração de sampler/resolução do Flux.2 Klein — ver geracaoArt."
+          "description": "Modelo (família + variante), sampler e resolução da geração de arte — ver geracaoArt."
         },
         "male": {
           "type": "object",
@@ -1250,7 +1266,7 @@
               "description": "O que está sobre o tronco do indivíduo — armadura, escama, pele nua, pelagem, roupa comum, o que fizer sentido pra espécie. O template é onde cada cor é posicionada na peça certa (\"...top in <torso.primary_color>, ...waistband in <torso.secondary_color>\"), em vez de as cores saírem soltas e a IA decidir onde aplicá-las."
             },
             "referenceImage": {
-              "description": "Imagens de referência (conceito visual, ex.: gerado no Midjourney) deste gênero — cada entrada é um indivíduo/conceito diferente da espécie (não ângulos do mesmo personagem), encadeadas via ReferenceLatent pra dar amplitude visual ao resultado. Lista só existe neste nível (gênero); uma variante pode sobrescrevê-la inteira com uma imagem só via variantes.<chave>.referenceImage. Ausente/vazio = txt2img puro, sem referência.",
+              "description": "Imagens de referência (conceito visual, ex.: gerado no Midjourney) deste gênero — cada entrada é um indivíduo/conceito diferente da espécie (não ângulos do mesmo personagem), todas anexadas à conditioning (ReferenceLatent encadeado no flux2, um ReferenceMultiLatent no flux3) pra dar amplitude visual ao resultado. Lista só existe neste nível (gênero); uma variante pode sobrescrevê-la inteira com uma imagem só via variantes.<chave>.referenceImage. Ausente/vazio = txt2img puro, sem referência.",
               "type": "array",
               "items": {
                 "type": "string"
@@ -2255,7 +2271,7 @@
               "description": "O que está sobre o tronco do indivíduo — armadura, escama, pele nua, pelagem, roupa comum, o que fizer sentido pra espécie. O template é onde cada cor é posicionada na peça certa (\"...top in <torso.primary_color>, ...waistband in <torso.secondary_color>\"), em vez de as cores saírem soltas e a IA decidir onde aplicá-las."
             },
             "referenceImage": {
-              "description": "Imagens de referência (conceito visual, ex.: gerado no Midjourney) deste gênero — cada entrada é um indivíduo/conceito diferente da espécie (não ângulos do mesmo personagem), encadeadas via ReferenceLatent pra dar amplitude visual ao resultado. Lista só existe neste nível (gênero); uma variante pode sobrescrevê-la inteira com uma imagem só via variantes.<chave>.referenceImage. Ausente/vazio = txt2img puro, sem referência.",
+              "description": "Imagens de referência (conceito visual, ex.: gerado no Midjourney) deste gênero — cada entrada é um indivíduo/conceito diferente da espécie (não ângulos do mesmo personagem), todas anexadas à conditioning (ReferenceLatent encadeado no flux2, um ReferenceMultiLatent no flux3) pra dar amplitude visual ao resultado. Lista só existe neste nível (gênero); uma variante pode sobrescrevê-la inteira com uma imagem só via variantes.<chave>.referenceImage. Ausente/vazio = txt2img puro, sem referência.",
               "type": "array",
               "items": {
                 "type": "string"
@@ -3260,7 +3276,7 @@
               "description": "O que está sobre o tronco do indivíduo — armadura, escama, pele nua, pelagem, roupa comum, o que fizer sentido pra espécie. O template é onde cada cor é posicionada na peça certa (\"...top in <torso.primary_color>, ...waistband in <torso.secondary_color>\"), em vez de as cores saírem soltas e a IA decidir onde aplicá-las."
             },
             "referenceImage": {
-              "description": "Imagens de referência (conceito visual, ex.: gerado no Midjourney) deste gênero — cada entrada é um indivíduo/conceito diferente da espécie (não ângulos do mesmo personagem), encadeadas via ReferenceLatent pra dar amplitude visual ao resultado. Lista só existe neste nível (gênero); uma variante pode sobrescrevê-la inteira com uma imagem só via variantes.<chave>.referenceImage. Ausente/vazio = txt2img puro, sem referência.",
+              "description": "Imagens de referência (conceito visual, ex.: gerado no Midjourney) deste gênero — cada entrada é um indivíduo/conceito diferente da espécie (não ângulos do mesmo personagem), todas anexadas à conditioning (ReferenceLatent encadeado no flux2, um ReferenceMultiLatent no flux3) pra dar amplitude visual ao resultado. Lista só existe neste nível (gênero); uma variante pode sobrescrevê-la inteira com uma imagem só via variantes.<chave>.referenceImage. Ausente/vazio = txt2img puro, sem referência.",
               "type": "array",
               "items": {
                 "type": "string"
@@ -3781,10 +3797,11 @@
         }
       },
       "required": [
-        "base"
+        "base",
+        "modelo"
       ],
       "additionalProperties": false,
-      "description": "Configuração completa de geração de arte via IA (bun run art, Flux.2 Klein) pra esta espécie — campo opt-in, ausente na maioria das espécies hoje."
+      "description": "Configuração completa de geração de arte via IA (bun run art, Flux.2 ou Flux.3 Klein) pra esta espécie. Espécie sem geracaoArt declara \"legado\": true."
     }
   },
   "required": [

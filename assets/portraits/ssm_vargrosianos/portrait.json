@@ -26,6 +26,7 @@
       }
     },
     "modelo": {
+      "familia": "flux2",
       "variant": "distilled",
       "steps": 4,
       "cfg": 1,

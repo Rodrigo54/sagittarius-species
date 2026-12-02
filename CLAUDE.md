@@ -182,8 +182,12 @@ construir um rig de retrato animado do zero: `docs/rig-animacoes.md`.
 ## Pipeline de geração de arte via IA (`bun run art`)
 
 Caminho **alternativo/opt-in** pra produzir os PNGs de origem que `bun run portrait` consome: gera via IA
-(ComfyUI local, modelo **Flux.2 Klein**) a partir de uma receita `geracaoArt` no `portrait.json`. Ausente na
-maioria das espécies hoje; presente em `ssm_default`, `ssm_astral` e `ssm_mermaids`.
+(ComfyUI local, **Flux.2 Klein** ou **Flux.3 Image Klein**, escolhido em `geracaoArt.modelo.familia`,
+obrigatório) a partir de uma receita `geracaoArt` no `portrait.json`. Presente em 7 espécies (`astral`,
+`claudebot`, `default`, `drakelings`, `mermaids`, `timbot`, `vargrosianos`, todas em `flux2`); as demais
+declaram `"legado": true` (arte que não passou pelo pipeline) — o schema exige uma das duas, nunca ambas. O
+Flux.3 só tem a variante distilled e usa licença FLUX Kommunity (não Apache), com obrigações de revisão das
+imagens — ver `docs/pipeline-generate-art.md`.
 
 **Quem roda `bun run art` (ou qualquer variante futura) é sempre o Rodrigo, nunca o Claude por conta
 própria** — geração de imagem consome GPU local por vários segundos a minutos por variante, e rodar sem avisar
@@ -198,10 +202,10 @@ negativo) são compostos inteiramente em TypeScript a partir de `geracaoArt` + `
 dedicada pra preencher/ajustar `geracaoArt` de uma espécie via entrevista: `.claude/skills/gerar-art-portrait/`
 (`/gerar-art-portrait`).
 
-Este pipeline (Flux.2 Klein) substituiu de vez um pipeline anterior baseado em SDXL clássico (checkpoint/LoRA/
+Este pipeline (Flux Klein) substituiu de vez um pipeline anterior baseado em SDXL clássico (checkpoint/LoRA/
 ControlNet OpenPose/img2img), apagado do repositório — relato completo de como o pipeline original foi criado
-e depois evoluído: `docs/history/2026-07-28-generate-art-v1.md` e
-`docs/history/2026-08-08-generate-art-schema-proprio.md`.
+e depois evoluído: `docs/history/2026-07-28-generate-art-v1.md`,
+`docs/history/2026-08-08-generate-art-schema-proprio.md` e `docs/history/2026-12-02-flux3-klein.md`.
 
 Peças completas do pipeline (schema, `base.json`, `prompt-builder.ts`, templates do workflow ComfyUI,
 precedência de seed), setup do ComfyUI local (modelos instalados, pastas, gotchas) e a receita pra instalar um
