@@ -30,9 +30,8 @@ O sistema de espécies/retratos da Paradox é uma cadeia de arquivos que se refe
    (veja "Como o gerador funciona" abaixo).
 
 Todos os identificadores dentro do mod, **incluindo as pastas de arte-fonte em `assets/portraits/`**, usam o
-prefixo `ssm_` (Sagittarius Species Mod) para evitar colisão com outros mods do Stellaris — o prefixo antigo
-`gsm_` foi descontinuado e todas as pastas de espécie já foram renomeadas para `ssm_`, eliminando a troca manual
-de prefixo que existia antes entre arte-fonte e mod publicado.
+prefixo `ssm_` (Sagittarius Species Mod) para evitar colisão com outros mods do Stellaris;
+arte-fonte e mod publicado usam o mesmo nome, sem troca de prefixo entre um e outro.
 
 ## Como o gerador funciona: `assets/portraits/` → `mod/` sempre em sincronia
 

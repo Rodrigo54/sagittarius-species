@@ -63,8 +63,8 @@ está rodado, e o contrato de registro (`.asset`/`.gfx`/portrait `.txt`) está m
 - Densidade da grade do plano (o herdado usa 11×11 = 121 vértices; uma grade mais densa, ex.: 21×21, deforma
   mais suave por quase nenhum custo).
 - Proporção do canvas — **decidir primeiro**, e construir o plano com essa proporção. Do zero não existe o
-  descompasso herdado; dá inclusive pra usar a proporção vanilla (840×1024) que a sessão antiga descartou por
-  causa do mesh herdado, ou manter 980×976 pra compartilhar arte com o `ssm_shared`.
+  descompasso herdado; dá inclusive pra usar a proporção vanilla (840×1024), que o mesh herdado não comporta, ou
+  manter 980×780 pra compartilhar arte com o `ssm_shared`.
 - Esqueleto: quantidade, nomes, posições e hierarquia dos ossos.
 - Skinning: pesos por região, pintados no Blender com a arte de referência visível.
 - Clipes: quantos, duração, fps, conteúdo.

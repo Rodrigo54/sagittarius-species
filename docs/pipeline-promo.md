@@ -111,9 +111,7 @@ via `page.goto('file://...')` — o documento passa a ter a mesma origem `file:/
 e o carregamento funciona normalmente. `waitUntil: 'load'` já espera as `<img>` carregarem, mas não bloqueia
 em `@font-face`: `composicao.ts`/`index.ts` esperam `document.fonts.ready` explicitamente antes do screenshot.
 
-O degradê é um `linear-gradient(to right, ...)` direto — trivial em CSS; a versão ImageMagick anterior
-precisava de um `gradient:black-none` vertical girado -90° pra sair com a orientação certa, uma armadilha que
-deixou de existir com a migração.
+O degradê é um `linear-gradient(to right, ...)` direto.
 
 ### Formato de saída: JPEG, não PNG
 

@@ -56,6 +56,13 @@ declarativo**. Cada contexto de UI é um `containerWindowType` com `size` + `cli
 Isso mudou a economia da medição: em vez de fotografar sete contextos e medir cada um, **122 contextos saem dos
 arquivos** e apenas uma âncora precisa do jogo aberto. E a tabela se revalida sozinha a cada patch da Paradox.
 
+A primeira versão do medidor cobria só **90 contextos**: ela reconhecia os sprites de retrato pelo prefixo
+`GFX_portrait_character` e descartava em silêncio a tela de contatos (`GFX_contacts_portrait_character_masked`)
+e a de primeiro contato (`GFX_FC_portrait_character_masked`). Passar a identificar os sprites pelos blocos `.gfx`
+com `type = character` levou a cobertura para 122. Outros 27 contextos chegaram a ser descartados porque o
+medidor acumulava ressalvas de deslocamento (um `orientation = center` irrelevante) em ancestrais acima do
+container que recorta, onde mover um nó move o retrato e a janela juntos e não muda a medida.
+
 Detalhes técnicos, armadilhas e lições de método estão em `docs/rig.md` — é lá que a próxima sessão deve olhar,
 não aqui.
 

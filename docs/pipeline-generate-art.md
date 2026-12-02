@@ -57,8 +57,8 @@ posicionais escritos depois da flag.
   no prompt e em que posição). Reposicionar um fragmento ou reescrever uma frase é editar JSON.
 - **`scripts/generate-art/base.ts`** — schema `zod` do `base.json`, construído a partir dos vocabulários de
   `portrait-schema`: cada enum exige **uma entrada por valor** e `.strict()` recusa entrada sobrando. É o que
-  garante que um valor novo em `ESTADOS_TORSO` não passe sem texto (a garantia que os `Record` não-`Partial`
-  davam em build time), agora falhando em `bun test` e em toda execução — inclusive `-e`, que não toca a GPU.
+  garante que um valor novo em `ESTADOS_TORSO` não passe sem texto: falta de texto falha em `bun test` e em toda
+  execução — inclusive `-e`, que não toca a GPU.
   Também confere as duas pontas da `order`: nenhuma entrada apontando pro vazio, nenhum texto órfão fora dela.
 - **`scripts/generate-art/prompt-builder.ts`** — **motor**, sem texto de prompt: percorre `order` e resolve cada
   entrada (fixo, template de seção, `extra` de seção, ou texto de vocabulário do valor declarado). O peso de
@@ -100,9 +100,8 @@ posicionais escritos depois da flag.
   variante aceita ainda um `referenceImage` próprio — uma **imagem só** (não lista), que substitui INTEIRA a
   lista do gênero só pra aquela variante, pro caso em que a referência do gênero puxa o resultado (ex.: formato
   de olho/visor) pra um lado que aquela variante especificamente não deve seguir e o texto sozinho não consegue
-  vencer. `generate-art/index.ts` resolve isso por variante, dentro do loop de geração (não mais fora dele como
-  antes de existir override): cada imagem enviada ao ComfyUI é cacheada por caminho, então variantes que
-  reaproveitam a mesma referência (a do gênero, ou coincidentemente o mesmo override) não reenviam o arquivo
+  vencer. `generate-art/index.ts` resolve isso por variante, dentro do loop de geração: cada imagem enviada ao
+  ComfyUI é cacheada por caminho, então variantes que reaproveitam a mesma referência (a do gênero, ou coincidentemente o mesmo override) não reenviam o arquivo
   duas vezes. Cada variante aceita ainda um `seed` opcional (`noise_seed` do ComfyUI): a seed **da imagem que
   está em disco**
   naquela variante, gravada automaticamente por `--seed` (ver abaixo) ou colada à mão. Gravar é fixar — dali em
@@ -198,12 +197,8 @@ não por gênero/variante. Chave ausente = usa o texto global de `base.json`, ig
 | cobertura de enum, `order` sem órfão | schema do `base.json` (`generate-art/base.ts`) | `bun test` e toda execução de `bun run art` |
 | cobertura de campo, obrigatoriedade | `generate-art/validacao.ts` | antes de enfileirar, sobre todas as variantes de todos os gêneros |
 
-Este pipeline (Flux.2 Klein) substituiu de vez um pipeline anterior baseado em SDXL clássico (checkpoint/LoRA/
-ControlNet OpenPose/img2img), apagado do repositório. Relato completo de como o pipeline original foi criado e
-depois evoluído (bugs, decisões, configuração testada — histórico, não reflete o código/schema atual):
-`docs/history/2026-07-28-generate-art-v1.md` (sessão que criou o pipeline original baseado em `ComfyUI-OOP`),
-depois `docs/history/2026-08-08-generate-art-schema-proprio.md` (sessão que aboliu essa dependência e desenhou o
-schema `zod` que o pipeline atual ainda usa).
+Histórico do pipeline (bugs, decisões e configurações testadas, que não refletem o código atual):
+`docs/history/2026-07-28-generate-art-v1.md` e `docs/history/2026-08-08-generate-art-schema-proprio.md`.
 
 ## Setup do ComfyUI local (Stability Matrix)
 
@@ -258,7 +253,7 @@ não fala com o ComfyUI direto: ele envolve o `comfy-cli`, e é o `comfy-cli` qu
   Kling, Nano Banana, Veo e afins), que gastam créditos da Comfy. O pipeline deste repo é Flux.2 Klein local.
 
 Vale aqui a mesma regra do `bun run art` (topo deste documento): **enfileirar geração de verdade é decisão do
-Rodrigo**, agora inclusive pelas tools do MCP, que consomem a mesma GPU.
+Rodrigo**, inclusive pelas tools do MCP, que consomem a mesma GPU.
 
 ### Mapeamento de pastas de modelo (Stability Matrix ↔ ComfyUI)
 
