@@ -212,8 +212,15 @@ Por isso `species` só é aceita em `geracaoArt.base` — declará-la num bloco 
 
 `fixed.style`/`view`/`pose`/`expression`/`negative` (`base.json`) valem por padrão para **todas** as espécies —
 é o que garante o mesmo enquadramento/pose/estilo de arte em todo o mod. Uma espécie cujo corpo não cabe nesse
-texto genérico (ex.: um robô sem boca, onde `fixed.expression` presume lábios: "lips fully closed...") declara
-`geracaoArt.base.fixed.<chave>` com o texto próprio. Mesma sintaxe de interpolação de um `template` de seção, e
+texto genérico (ex.: um robô sem rosto humano) declara `geracaoArt.base.fixed.<chave>` com o texto próprio.
+
+**A boca é decisão da espécie, não do global.** O `fixed.expression` de `base.json` descreve só a expressão
+calma e o olhar para a câmera, sem nada sobre lábios ou sorriso: um "no smile" forte vale para uma espécie e
+endurece o rosto de outra. Quem precisa travar a boca fechada (contra sorriso com dentes) declara o
+`fixed.expression` inteiro com esse trecho. É o caso de `ssm_astral`, `ssm_default`, `ssm_drakelings`,
+`ssm_mermaids`, `ssm_timbot` e `ssm_vargrosianos`, que carregam o texto com
+`(lips fully closed, ..., no teeth visible:1.3)`. A lista contra sorriso do negativo continua global e só age na
+variante `base` do Flux.2. Mesma sintaxe de interpolação de um `template` de seção, e
 o mesmo comportamento de "nível mais específico vence" — texto **inteiro substituído**, nunca concatenado como
 `extra`. Só existe em `geracaoArt.base`, pela mesma regra de `species`: um traço fixo vale pra espécie inteira,
 não por gênero/variante. Chave ausente = usa o texto global de `base.json`, igual toda espécie que não declara

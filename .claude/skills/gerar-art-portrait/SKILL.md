@@ -58,7 +58,10 @@ Antes de perguntar qualquer coisa, explore:
   seção, que a espécie só precisa sobrescrever quando quer texto próprio), `vocabulary` (o texto de cada valor de
   enum) e `order` (posição de cada fragmento no prompt). Leia os `templates` antes da entrevista: é o que a
   espécie ganha de graça sem escrever nada. Não pergunte sobre estilo/pose/enquadramento — não são decisão desta
-  skill.
+  skill. **A boca é a exceção**: o `fixed.expression` global não diz nada sobre lábios ou sorriso. Pergunte se a
+  espécie precisa travar a boca fechada; se sim, declare `geracaoArt.base.fixed.expression` com o texto global
+  mais o trecho de boca (copie o de `ssm_mermaids`). O "no smile" com peso endurece e envelhece rostos que a
+  espécie quer suaves — ver "`fixed` sobrescreve..." em `docs/pipeline-generate-art.md`.
 - **`docs/history/2026-07-28-generate-art-v1.md`** — relato da sessão que construiu o pipeline
   original (SDXL, ComfyUI-OOP) e reworkeou `ssm_default` pela primeira vez: bugs/decisões encontrados (máscara de
   fundo invertida, gênero não respeitado em CFG baixo, LoRA incompatível com checkpoint, `steps` baixo demais
