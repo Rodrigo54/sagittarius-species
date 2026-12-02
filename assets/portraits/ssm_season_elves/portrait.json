@@ -177,7 +177,8 @@
           "torso": {
             "template": "long-sleeved elven tunic in rust orange, burnt orange and burgundy, oak leaf embroidery, leather shoulder guards and bracers"
           },
-          "referenceImage": "assets/portraits/ssm_season_elves/reference/outono_male.png"
+          "referenceImage": "assets/portraits/ssm_season_elves/reference/outono_male.png",
+          "seed": 727287640
         },
         "008": {
           "person": {
