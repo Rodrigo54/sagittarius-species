@@ -2,8 +2,11 @@
 
 Caminho **alternativo/opt-in** pra produzir os PNGs de origem que o pipeline de portraits consome (ver
 `docs/pipeline-portraits.md`) — em vez de arte desenhada à mão, gera via IA (ComfyUI local, modelo
-**Flux.2 Klein**) a partir de uma receita declarada em `geracaoArt` no `portrait.json` da espécie. Ausente na
-maioria das espécies hoje; presente em `ssm_default`, `ssm_astral` e `ssm_mermaids`.
+**Flux.2 Klein** ou **Flux.3 Image Klein**, escolhido por espécie em `geracaoArt.modelo.familia`) a partir de
+uma receita declarada em `geracaoArt` no `portrait.json` da espécie. Presente em 7 espécies (`ssm_astral`,
+`ssm_claudebot`, `ssm_default`, `ssm_drakelings`, `ssm_mermaids`, `ssm_timbot`, `ssm_vargrosianos`, todas em
+`flux2`); as demais declaram `"legado": true` na raiz — arte que não passou por este pipeline. Toda espécie
+declara uma das duas coisas: sem nenhuma, ou com as duas, o `portrait.json` é recusado pelo schema.
 
 **Quem roda `bun run art` (ou qualquer variante futura) é sempre o Rodrigo, nunca o Claude por conta
 própria** — geração de imagem consome GPU local por vários segundos a minutos por variante, e rodar sem avisar
@@ -74,15 +77,31 @@ posicionais escritos depois da flag.
   template/extra ativo ou posicionado como vocabulário na `order` — declarar `torso.secondary_color` sem que
   nada cite `<torso.secondary_color>` é erro, não uma cor que some em silêncio) e **obrigatoriedade**
   (placeholder fora de colchetes sem valor).
-- **`scripts/comfyui/ssm_species_portrait_workflow_distilled.json`** (variante "distilled", **padrão** — 4
-  passos, CFG=1, negativo descartado por `ConditioningZeroOut`) e **`ssm_species_portrait_workflow.json`**
-  (variante "base" — 20 passos, CFG=5, negativo real, ~5x mais lenta, para o lote final quando a qualidade extra
-  compensar) — templates do workflow ComfyUI (formato API): UNET/CLIP/VAE do Flux.2 Klein fixos (um único
-  arquivo de cada instalado hoje, sem checkpoint/LoRA configurável por espécie), `ReferenceLatent` encadeado por
-  imagem de `referenceImage` (consistência visual, sem ControlNet/img2img/denoise), remoção de fundo com canal
-  alfa. `scripts/generate-art/workflow.ts` clona o template e injeta o texto pronto, seed, `steps`/`cfg`/
-  resolução e a cadeia de referência — os dois `CLIPTextEncode` não compõem nada internamente.
-  **A ordem de `referenceImage` importa** (`workflow.ts`, montagem da cadeia): cada imagem gera um node
+- **Templates do workflow ComfyUI (formato API)**, um por combinação de `familia`/`variant` que o schema aceita
+  (`generate-art/index.ts` escolhe o arquivo pela chave `familia/variant`):
+
+  | `familia`/`variant` | template | sampler | referência |
+  | --- | --- | --- | --- |
+  | `flux2/distilled` (padrão do Flux.2) | `ssm_species_portrait_workflow_distilled.json` | `Flux2Scheduler` + `CFGGuider`, 4 passos, CFG=1, negativo descartado por `ConditioningZeroOut` | `ReferenceLatent` encadeado |
+  | `flux2/base` | `ssm_species_portrait_workflow.json` | idem, 20 passos, CFG=5, negativo real, ~5x mais lenta, para o lote final quando a qualidade extra compensar | `ReferenceLatent` encadeado |
+  | `flux3/distilled` (única do Flux.3) | `ssm_species_portrait_workflow_flux3.json` | `KSampler` euler/simple, 16 passos, CFG=1, negativo descartado por `ConditioningZeroOut` | um `ReferenceMultiLatent` |
+
+  Todos têm UNET/CLIP/VAE fixos (um único arquivo de cada instalado, sem checkpoint/LoRA configurável por
+  espécie), latente vazio no `aspectRatio` da espécie, referência visual sem ControlNet/img2img/denoise e
+  remoção de fundo com canal alfa. `scripts/generate-art/workflow.ts` clona o template e injeta o texto pronto,
+  seed, `steps`/`cfg`/resolução e os nodes de referência — os `CLIPTextEncode` não compõem nada internamente. Os
+  IDs fixos (`3` VAE, `4` positivo, `5` negativo, `6` latente, `17` SaveImage) são comuns aos três; o que muda
+  por família é onde entram seed/steps/cfg (nodes `7`/`9`/`10` no Flux.2, `KSampler` `7` no Flux.3) e como as
+  referências viram conditioning. `workflow.test.ts` roda os três templates reais pra pegar divergência entre
+  arquivo e IDs.
+  **No Flux.3**, todas as imagens de `referenceImage` entram num único `ReferenceMultiLatent`
+  (`images.image0..N`, na ordem declarada; `resolution: "resize"` em 1 MP, lanczos), que anexa os latentes ao
+  positivo e ao negativo de uma vez — padrão do template oficial "FLUX 3 Image Klein: editing". A saída
+  `empty_latent` do node não é usada: ela copiaria o formato da referência, e o latente vem do `aspectRatio`.
+  Na API do ComfyUI, as entradas dinâmicas desse node são serializadas como `pai.filho`
+  (`"resolution.megapixels"`, `"images.image0"`). O peso relativo entre várias referências no Flux.3 ainda
+  não foi medido.
+  **No Flux.2, a ordem de `referenceImage` importa** (`workflow.ts`, montagem da cadeia): cada imagem gera um node
   `ReferenceLatent` novo que recebe a *conditioning já processada pela anterior* como entrada (`ReferenceLatent(N)`
   → `conditioning: ReferenceLatent(N-1)`), empilhando na lista `reference_latents` — não é uma mistura simétrica
   das N imagens, é uma cadeia onde a **primeira imagem entra mais cedo e observadamente domina mais** o
@@ -92,8 +111,10 @@ posicionais escritos depois da flag.
   declarar mais de uma referência por gênero, a ordem é decisão de peso relativo, não uma lista arbitrária —
   coloque a referência que deve dominar em primeiro lugar.
 - **`geracaoArt` no `portrait.json`**: `base` (`species` e `fixed` — só aqui, ver abaixo —, `torso`, `eyes`/`hair`/`person`
-  quando fixos pra toda espécie), `modelo` (`variant`: `"distilled"` (padrão) ou `"base"`;
-  `steps`/`cfg`/`aspectRatio` — sem checkpoint/LoRA/sampler, ver `scripts/portrait-schema/schema.ts`),
+  quando fixos pra toda espécie), `modelo` (**obrigatório**: `familia` `"flux2"` ou `"flux3"`, também
+  obrigatória; `variant` `"distilled"` (padrão) ou `"base"` — só existe no `flux2`, e `flux3` + `"base"` é erro
+  de validação; `steps`/`cfg`, com padrão por família/variante — `flux2` distilled 4/1, `flux2` base 20/5,
+  `flux3` distilled 16/1 — e `aspectRatio`; sem checkpoint/LoRA/sampler, ver `scripts/portrait-schema/schema.ts`),
   `male`/`female`/`genderless` (`referenceImage`
   como **lista** de imagens de referência/conceito por gênero + `variantes` nomeadas `"001"`..`"NNN"`, uma por
   indivíduo, contagem batendo exato com `counts.<gênero>` — conferido pelo schema via `.superRefine`). Cada
@@ -198,7 +219,8 @@ não por gênero/variante. Chave ausente = usa o texto global de `base.json`, ig
 | cobertura de campo, obrigatoriedade | `generate-art/validacao.ts` | antes de enfileirar, sobre todas as variantes de todos os gêneros |
 
 Histórico do pipeline (bugs, decisões e configurações testadas, que não refletem o código atual):
-`docs/history/2026-07-28-generate-art-v1.md` e `docs/history/2026-08-08-generate-art-schema-proprio.md`.
+`docs/history/2026-07-28-generate-art-v1.md`, `docs/history/2026-08-08-generate-art-schema-proprio.md` e
+`docs/history/2026-12-02-flux3-klein.md`.
 
 ## Setup do ComfyUI local (Stability Matrix)
 
@@ -250,7 +272,7 @@ não fala com o ComfyUI direto: ele envolve o `comfy-cli`, e é o `comfy-cli` qu
   servidor estiver desligado, as tools que dependem dele (`server_info`, `run_workflow`, `generate_image`)
   falham; as offline (ler notas e slots de um workflow, por exemplo) continuam valendo.
 - **`COMFY_API_KEY` não está configurada**, de propósito: ela só é necessária pros nós de partner-API (Seedream,
-  Kling, Nano Banana, Veo e afins), que gastam créditos da Comfy. O pipeline deste repo é Flux.2 Klein local.
+  Kling, Nano Banana, Veo e afins), que gastam créditos da Comfy. O pipeline deste repo é Flux Klein local.
 
 Vale aqui a mesma regra do `bun run art` (topo deste documento): **enfileirar geração de verdade é decisão do
 Rodrigo**, inclusive pelas tools do MCP, que consomem a mesma GPU.
@@ -292,7 +314,7 @@ qualidade/prompt-following que o Schnell, mas mais lento (20 passos) e não-come
 pra não colidir com o VAE do Flux.1). Fonte pública `Comfy-Org/z_image_turbo`, suporte nativo, sem custom node.
 Workflow: `z_image_turbo_int8_teste.json`.
 
-**4. Flux.2 Klein 4B (Base + Distilled)** — o modelo usado pelo pipeline `bun run art` deste repo. UNET Base
+**4. Flux.2 Klein 4B (Base + Distilled)** — família `flux2` do pipeline `bun run art` deste repo. UNET Base
 `flux-2-klein-base-4b.safetensors` (7.75GB, 20 passos, CFG=5 real, aceita prompt negativo) e UNET Distilled
 `flux-2-klein-4b.safetensors` (7.75GB, 4 passos, CFG=1, bem mais rápido); text encoder compartilhado
 `qwen_3_4b_fp4_flux2.safetensors` (3.85GB); VAE compartilhado `flux2-vae.safetensors` (335MB). Fonte pública
@@ -301,13 +323,28 @@ Workflow: `z_image_turbo_int8_teste.json`.
 prompt, pra comparar lado a lado). **Gotcha:** o template oficial combinado vem com o ramo Distilled em
 `"mode": 4` (bypass) tanto no nó do subgrafo quanto no `SaveImage` — ao extrair um workflow isolado só do
 Distilled, precisa virar `"mode": 0` nos dois nós, senão o ComfyUI recusa com "workflow não contém nenhum nó de
-saída".
+saída". Licença Apache 2.0 (Klein 4B).
+
+**5. Flux.3 Image Klein (Distilled, int8)** — família `flux3` do pipeline `bun run art`. UNET
+`flux3-image-klein-int8-convrot.safetensors` (5.43GB) em `Models/DiffusionModels/`, text encoder
+`qwen3vl_4b_int8_convrot.safetensors` (4.52GB, tipo `flux3` no `CLIPLoader`) em `Models/TextEncoders/`, e o
+mesmo VAE `flux2-vae.safetensors` do Flux.2. Fonte `black-forest-labs/flux-3-image-klein-comfy` (**gated**),
+suporte nativo no ComfyUI desde a v0.41, sem custom node. Só a distilled está instalada (16 passos, CFG=1); a
+base, os pesos bf16/nvfp4 e o prompt upsampler Qwen3.5 9B (`TextGenerateV2`, 6–17GB) do mesmo repositório não
+são usados. Workflows de teste: `flux2_vs_flux3_klein_teste.json` e `amostra_elfos_estacoes_flux2_vs_flux3.json`
+(Flux.2 distilled × Flux.3 com o mesmo prompt, seed e referência, lado a lado).
+**Licença: FLUX Kommunity License v1.0** (não Apache) — uso não comercial, ou uso comercial das imagens
+geradas por quem fatura menos de US$ 5 milhões/ano; as imagens geradas (Output) não são obra derivada e a BFL
+não reivindica propriedade sobre elas. Obrigações da seção 2.e: aplicar filtro de conteúdo **ou** revisar as
+imagens antes de publicar (a revisão manual de todo retrato antes do `--promote` cumpre isso), e informar que a
+imagem foi gerada por IA onde a lei exigir. Proíbe usar as imagens pra treinar/melhorar outro modelo de IA
+parecido (4.b). Revogável mediante aviso (8.b).
 
 ### Modelos adicionais disponíveis (fora do pipeline atual)
 
 Snapshot do que mais está instalado localmente (`GET /object_info/CheckpointLoaderSimple` e `.../LoraLoader` em
 `http://127.0.0.1:8188`, com o ComfyUI rodando) — checkpoints/LoRAs de um pipeline SDXL clássico anterior (ver
-`docs/history/2026-07-28-generate-art-v1.md`), não usados pelo pipeline Flux.2 Klein atual, mas ainda no disco
+`docs/history/2026-07-28-generate-art-v1.md`), não usados pelo pipeline Flux Klein atual, mas ainda no disco
 e disponíveis caso um trabalho futuro precise de outro modelo. Pra atualizar esta lista, rode as mesmas duas
 chamadas de novo e reescreva as seções abaixo; não há script dedicado pra isso.
 
@@ -349,7 +386,9 @@ explicitamente.
    vezes já existe suporte + template pronto, sem precisar de custom node.
 2. **Confira se o repositório HF é gated antes de planejar downloads**: `HfApi().model_info(repo).gated`. Login
    não é acesso — repositórios gated exigem clicar em "Agree and access repository" no site, mesmo autenticado
-   via CLI.
+   via CLI. Pra conferir o download, peça o SHA-256 autenticado (`HfApi().get_paths_info(repo, paths)` →
+   `.lfs.sha256`): a API pública (`/api/models/<repo>/tree`) devolve o hash de repositório gated mascarado como
+   `****`.
 3. **Calcule o orçamento de VRAM** somando as precisões escolhidas de unet + text encoder + vae contra o teto
    de 12GB da 3060. O ComfyUI faz offload automático pra RAM quando não cabe, mas fica bem mais lento — vale a
    pena escolher quantização pra caber quando existir opção.
