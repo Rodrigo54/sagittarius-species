@@ -162,36 +162,70 @@ const zCounts = z
     'Quantidade de variantes por gênero — precisa bater exato com os PNGs encontrados em assets/portraits/ssm_<name>/<gênero>/. As chaves declaradas SÃO os gêneros da espécie: {male, female} para espécie com gênero, {genderless} para espécie sem.'
   );
 
-/** Config de sampler/resolução do pipeline de geração de arte via IA
- * (`bun run art`, Flux.2 Klein). São só quatro campos porque o resto do grafo
- * não tem o que configurar por espécie: existe um único arquivo de
- * UNET/CLIP/VAE instalado (ver `docs/pipeline-generate-art.md`), o sampler é
- * `KSamplerSelect` fixo em "euler" com `Flux2Scheduler` (não um scheduler
- * nomeado tipo `sgm_uniform`), e o `ReferenceLatent` — o mecanismo de
- * consistência deste pipeline — não tem parâmetro de força: é
+/** Config de modelo/sampler/resolução do pipeline de geração de arte via IA
+ * (`bun run art`). A família escolhe o modelo (Flux.2 Klein ou Flux.3 Image
+ * Klein) e, junto com a variante, o template de workflow; o resto do grafo
+ * não tem o que configurar por espécie: cada combinação tem um único arquivo
+ * de UNET/CLIP/VAE instalado (ver `docs/pipeline-generate-art.md`), o sampler
+ * é fixo em "euler", e a referência visual (`ReferenceLatent` no Flux.2,
+ * `ReferenceMultiLatent` no Flux.3) não tem parâmetro de força: é
  * presença/ausência binária, não um dial. */
+export const FAMILIAS_MODELO = ['flux2', 'flux3'] as const;
 const VARIANTES_MODELO = ['distilled', 'base'] as const;
+
+/** Variantes que cada família tem instaladas e com template. O Flux.3 só tem a
+ * distilled: a base não foi baixada nem testada. */
+const VARIANTES_DA_FAMILIA: Record<FamiliaModelo, readonly VarianteModelo[]> = {
+  flux2: ['distilled', 'base'],
+  flux3: ['distilled'],
+};
 
 const zModelo = z
   .object({
+    familia: z
+      .enum(FAMILIAS_MODELO)
+      .describe(
+        'Família do modelo: "flux2" (Flux.2 Klein 4B — distilled ou base) ou "flux3" (Flux.3 Image Klein, só distilled). Obrigatório: escolhe o template de workflow junto com variant.'
+      ),
     variant: z
       .enum(VARIANTES_MODELO)
       .optional()
       .describe(
-        '"distilled" (4 passos, CFG=1, o negativo é descartado via ConditioningZeroOut — padrão) ou "base" (20 passos, CFG=5, negativo real; ~5x mais lento, para o lote final quando a qualidade extra compensar). Ausente = "distilled".'
+        '"distilled" (poucos passos, CFG=1, o negativo é descartado via ConditioningZeroOut — padrão) ou "base" (só flux2: 20 passos, CFG=5, negativo real; ~5x mais lento, para o lote final quando a qualidade extra compensar). Ausente = "distilled".'
       ),
-    steps: z.number().int().positive().optional().describe('Passos do sampler (Flux2Scheduler). Ausente mantém o padrão da variante ("distilled"=4, "base"=20).'),
-    cfg: z.number().positive().optional().describe('CFG scale do CFGGuider. Ausente mantém o padrão da variante ("distilled"=1 — CFG≠1 nessa variante tende a degradar a qualidade, já que a guidance foi destilada nos pesos —, "base"=5).'),
+    steps: z
+      .number()
+      .int()
+      .positive()
+      .optional()
+      .describe('Passos do sampler. Ausente mantém o padrão da família/variante (flux2 distilled=4, flux2 base=20, flux3 distilled=16).'),
+    cfg: z
+      .number()
+      .positive()
+      .optional()
+      .describe(
+        'CFG scale. Ausente mantém o padrão da família/variante (flux2 distilled=1, flux2 base=5, flux3 distilled=1 — CFG≠1 numa distilled tende a degradar a qualidade, já que a guidance foi destilada nos pesos).'
+      ),
     aspectRatio: z
       .string()
       .regex(/^\d+:\d+$/, 'formato esperado "W:H" (ex.: "2:3", "4:5")')
       .optional()
       .describe(
-        'Proporção largura:altura livre (ex.: "2:3", "4:5", "1:1") — width/height são derivados preservando a contagem de megapixels do quadrado 1024x1024 (padrão do Flux.2 Klein), arredondados pro múltiplo de 16 mais próximo. Ausente = "1:1".'
+        'Proporção largura:altura livre (ex.: "2:3", "4:5", "1:1") — width/height são derivados preservando a contagem de megapixels do quadrado 1024x1024, arredondados pro múltiplo de 16 mais próximo. Ausente = "1:1".'
       ),
   })
   .strict()
-  .describe('Configuração de sampler/resolução do Flux.2 Klein — ver geracaoArt.');
+  .superRefine((modelo, ctx) => {
+    const variant = modelo.variant ?? 'distilled';
+    if (!VARIANTES_DA_FAMILIA[modelo.familia].includes(variant)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['variant'],
+        message: `a família "${modelo.familia}" não tem a variante "${variant}" — variantes disponíveis: ${VARIANTES_DA_FAMILIA[modelo.familia].join(', ')}.`,
+      });
+    }
+  })
+  .describe('Modelo (família + variante), sampler e resolução da geração de arte — ver geracaoArt.');
 
 /** Variante individual dentro de `variantes` — os campos do indivíduo
  * (person/hair/eyes/torso), mais `seed`: a seed de geração desta variante
@@ -233,7 +267,7 @@ function zBlocoGenero() {
         .array(z.string())
         .optional()
         .describe(
-          'Imagens de referência (conceito visual, ex.: gerado no Midjourney) deste gênero — cada entrada é um indivíduo/conceito diferente da espécie (não ângulos do mesmo personagem), encadeadas via ReferenceLatent pra dar amplitude visual ao resultado. Lista só existe neste nível (gênero); uma variante pode sobrescrevê-la inteira com uma imagem só via variantes.<chave>.referenceImage. Ausente/vazio = txt2img puro, sem referência.'
+          'Imagens de referência (conceito visual, ex.: gerado no Midjourney) deste gênero — cada entrada é um indivíduo/conceito diferente da espécie (não ângulos do mesmo personagem), todas anexadas à conditioning (ReferenceLatent encadeado no flux2, um ReferenceMultiLatent no flux3) pra dar amplitude visual ao resultado. Lista só existe neste nível (gênero); uma variante pode sobrescrevê-la inteira com uma imagem só via variantes.<chave>.referenceImage. Ausente/vazio = txt2img puro, sem referência.'
         ),
       variantes: z
         .record(z.string().regex(CHAVE_VARIANTE), zVariante)
@@ -248,14 +282,14 @@ function zBlocoGenero() {
 const zGeracaoArt = z
   .object({
     base: zCamposCompostos,
-    modelo: zModelo.optional(),
+    modelo: zModelo,
     male: zBlocoGenero().optional(),
     female: zBlocoGenero().optional(),
     genderless: zBlocoGenero().optional(),
   })
   .strict()
   .describe(
-    'Configuração completa de geração de arte via IA (bun run art, Flux.2 Klein) pra esta espécie — campo opt-in, ausente na maioria das espécies hoje.'
+    'Configuração completa de geração de arte via IA (bun run art, Flux.2 ou Flux.3 Klein) pra esta espécie. Espécie sem geracaoArt declara "legado": true.'
   );
 
 const zPortraitConfigBase = z
@@ -276,6 +310,12 @@ const zPortraitConfigBase = z
         'Categorias (abas do editor de império) onde esta espécie aparece, declaradas por extenso — inclusive as que espelham uma classe declarada em species_classes. "sagittarius" nunca é declarada: toda espécie do mod entra nela automaticamente.'
       ),
     counts: zCounts,
+    legado: z
+      .literal(true)
+      .optional()
+      .describe(
+        'Marca que a arte desta espécie não passou pelo pipeline de geração (bun run art). Obrigatório quando não há geracaoArt, proibido quando há.'
+      ),
     geracaoArt: zGeracaoArt.optional(),
   })
   .strict()
@@ -381,7 +421,28 @@ function validarFiliacao(
   }
 }
 
+/** Toda espécie declara a origem da arte: ou `geracaoArt` (passou pelo
+ * pipeline de geração) ou `legado: true` (não passou). Nenhum dos dois deixa a
+ * origem implícita; os dois juntos se contradizem. */
+function validarOrigemDaArte(ctx: z.RefinementCtx, config: z.infer<typeof zPortraitConfigBase>): void {
+  if (!config.geracaoArt && !config.legado) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['legado'],
+      message: 'portrait legado: declare geracaoArt ou marque "legado": true (arte que não passou pelo bun run art).',
+    });
+  }
+  if (config.geracaoArt && config.legado) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['legado'],
+      message: '"legado": true contradiz geracaoArt — uma espécie com geracaoArt passou pelo pipeline de geração.',
+    });
+  }
+}
+
 export const zPortraitConfig = zPortraitConfigBase.superRefine((config, ctx) => {
+  validarOrigemDaArte(ctx, config);
   validarVariantesDeGeracaoArt(ctx, config.geracaoArt, config.counts);
   validarFiliacao(ctx, config.species_classes, config.categories);
 });
@@ -409,4 +470,6 @@ export type Variante = z.infer<typeof zVariante>;
 export type GeracaoArt = z.infer<typeof zGeracaoArt>;
 export type GeracaoArtGenero = z.infer<ReturnType<typeof zBlocoGenero>>;
 export type GeracaoArtModelo = z.infer<typeof zModelo>;
+export type FamiliaModelo = (typeof FAMILIAS_MODELO)[number];
+export type VarianteModelo = (typeof VARIANTES_MODELO)[number];
 export type GeneroAlvo = (typeof GENEROS_ALVO)[number];

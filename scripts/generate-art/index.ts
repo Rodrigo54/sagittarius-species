@@ -14,8 +14,9 @@ import { resolverSeed, seedDeterministica, type OrigemSeed } from './seed';
 import { validarEspecie } from './validacao';
 import { montarPrompt, type PromptComfyUI } from './workflow';
 
-/** Entry point do pipeline de geração de arte via IA (Flux.2 Klein Base),
- * lendo `geracaoArt` do `portrait.json` da espécie. */
+/** Entry point do pipeline de geração de arte via IA (Flux.2 Klein ou Flux.3
+ * Image Klein, conforme `geracaoArt.modelo.familia`), lendo `geracaoArt` do
+ * `portrait.json` da espécie. */
 
 const PASTA_PORTRAITS_ASSETS = join(PASTA_ASSETS, 'portraits');
 
@@ -24,13 +25,23 @@ const PASTA_PORTRAITS_ASSETS = join(PASTA_ASSETS, 'portraits');
  * `<slug>/<gênero>/`. */
 const PASTA_STAGING = join(PASTA_RAIZ, '.portraits-generated');
 
-/** Um template por variante — o grafo difere de verdade (node negativo é
- * `CLIPTextEncode` em "base" e `ConditioningZeroOut` em "distilled", ver
- * `workflow.ts`), não é só uma questão de trocar `unet_name`. */
-const CAMINHOS_WORKFLOW: Record<'base' | 'distilled', string> = {
-  base: join(PASTA_RAIZ, 'scripts/comfyui/ssm_species_portrait_workflow.json'),
-  distilled: join(PASTA_RAIZ, 'scripts/comfyui/ssm_species_portrait_workflow_distilled.json'),
+/** Um template por família/variante — o grafo difere de verdade (node
+ * negativo é `CLIPTextEncode` em "base" e `ConditioningZeroOut` nas
+ * distilled; o Flux.3 usa `KSampler` e `ReferenceMultiLatent`, ver
+ * `workflow.ts`), não é só uma questão de trocar `unet_name`. As chaves são
+ * as combinações que o schema aceita. */
+const CAMINHOS_WORKFLOW: Record<string, string> = {
+  'flux2/base': join(PASTA_RAIZ, 'scripts/comfyui/ssm_species_portrait_workflow.json'),
+  'flux2/distilled': join(PASTA_RAIZ, 'scripts/comfyui/ssm_species_portrait_workflow_distilled.json'),
+  'flux3/distilled': join(PASTA_RAIZ, 'scripts/comfyui/ssm_species_portrait_workflow_flux3.json'),
 };
+
+function caminhoDoWorkflow(modelo: GeracaoArtModelo): { chave: string; caminho: string } {
+  const chave = `${modelo.familia}/${modelo.variant ?? 'distilled'}`;
+  const caminho = CAMINHOS_WORKFLOW[chave];
+  if (!caminho) throw new Error(`não existe template de workflow para o modelo "${chave}".`);
+  return { chave, caminho };
+}
 
 const GENEROS_VALIDOS: readonly GeneroAlvo[] = ['male', 'female', 'genderless'];
 
@@ -171,7 +182,7 @@ async function gerarVariante(
   origemSeed: OrigemSeed,
   template: PromptComfyUI,
   pastaDestino: string,
-  modelo: GeracaoArtModelo | undefined,
+  modelo: GeracaoArtModelo,
   imagensReferenciaEnviadas: string[] | undefined
 ): Promise<void> {
   const filenamePrefix = `ssm_${slug.replace(/^ssm_/, '')}_${genero}_${chave}`;
@@ -249,9 +260,9 @@ async function main(): Promise<void> {
   }
 
   const modelo = config.geracaoArt.modelo;
-  const variant = modelo?.variant ?? 'distilled';
-  const template = JSON.parse(await Bun.file(CAMINHOS_WORKFLOW[variant]).text()) as PromptComfyUI;
-  console.log(`Variante do modelo: ${variant}.`);
+  const workflow = caminhoDoWorkflow(modelo);
+  const template = JSON.parse(await Bun.file(workflow.caminho).text()) as PromptComfyUI;
+  console.log(`Modelo: ${workflow.chave}.`);
 
   // Cada entrada de referenceImage é um indivíduo/conceito diferente da
   // espécie (não ângulos do mesmo personagem), enviada ao ComfyUI uma vez só

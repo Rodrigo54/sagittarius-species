@@ -47,6 +47,7 @@ describe('integração com o schema do portrait.json', () => {
       counts: { male: 1, female: 1 },
       geracaoArt: {
         base: { species: { archetype: 'Mermaid' }, torso: { template } },
+        modelo: { familia: 'flux2' },
         male: { variantes: { '001': {} } },
       },
     };

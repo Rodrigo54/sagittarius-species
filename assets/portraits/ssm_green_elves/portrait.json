@@ -13,5 +13,6 @@
   "counts": {
     "male": 10,
     "female": 10
-  }
+  },
+  "legado": true
 }

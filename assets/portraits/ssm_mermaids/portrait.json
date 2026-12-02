@@ -26,6 +26,7 @@
       }
     },
     "modelo": {
+      "familia": "flux2",
       "variant": "distilled",
       "aspectRatio": "4:5"
     },
@@ -600,7 +601,8 @@
           "torso": {
             "primary_color": "Amber",
             "secondary_color": "Emerald"
-          }
+          },
+          "seed": 3252001810
         },
         "004": {
           "person": {
