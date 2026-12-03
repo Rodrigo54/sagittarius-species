@@ -152,11 +152,13 @@ direto pro que falta.
    quando fizer sentido pra anatomia da espécie), pergunte a paleta de opções que cada indivíduo pode sortear
    (não precisa ser todas as opções do enum — geralmente um subconjunto temático). Pergunte também a faixa etária
    (`person.age`).
-7. **Família do modelo** (`modelo.familia`, obrigatória). Pergunte sempre, recomendando `"flux2"`, e explique o
-   trade-off: `"flux2"` (Flux.2 Klein, 4 passos na distilled, bem mais rápido; entrega a textura CGI do mod e
-   respeita o cabelo e o tom de pele pedidos no texto) ou `"flux3"` (Flux.3 Image Klein distilled, 16 passos;
-   segue a referência com muito mais fidelidade, mas herda dela o acabamento, inclusive realismo fotográfico, e
-   cabelo/pele — ver `docs/history/2026-12-02-flux3-klein.md` e `docs/history/2026-12-02-referencia-parcial.md`).
+7. **Família do modelo** (`modelo.familia`, obrigatória). Pergunte sempre, e recomende pela presença de
+   referência: **com `referenceImage`, `"flux2"`** (Flux.2 Klein, 4 passos na distilled, bem mais rápido; usa a
+   referência para composição e paleta e impõe a textura CGI do mod por cima); **sem referência (texto→imagem),
+   `"flux3"`** (Flux.3 Image Klein distilled, 16 passos; estilo pintado próprio e mais fiel ao prompt). Explique
+   o porquê: com referência, o Flux.3 reproduz o acabamento dela, qualquer que seja, e copia rosto e roupa; sem
+   referência, nada ancora composição e paleta entre as variantes. Ver "Qual família usar" em
+   `docs/pipeline-generate-art.md`.
 8. **Variante e proporção** (`modelo.variant`/`steps`/`cfg`/`aspectRatio`). No `flux3` só existe `"distilled"`
    (16 passos, CFG=1) — não pergunte a variante, omita o campo. No `flux2`, explique: `"distilled"` (**padrão**,
    4 passos, CFG=1, ~5x mais rápido — o negativo é descartado nessa variante) ou `"base"` (20 passos, CFG=5,

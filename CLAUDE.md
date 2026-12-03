@@ -185,8 +185,10 @@ Caminho **alternativo/opt-in** pra produzir os PNGs de origem que `bun run portr
 (ComfyUI local, **Flux.2 Klein** ou **Flux.3 Image Klein**, escolhido em `geracaoArt.modelo.familia`,
 obrigatório) a partir de uma receita `geracaoArt` no `portrait.json`. Presente em 7 espécies (`astral`,
 `claudebot`, `default`, `drakelings`, `mermaids`, `timbot`, `vargrosianos`, todas em `flux2`); as demais
-declaram `"legado": true` (arte que não passou pelo pipeline) — o schema exige uma das duas, nunca ambas. O
-Flux.3 só tem a variante distilled e usa licença FLUX Kommunity (não Apache), com obrigações de revisão das
+declaram `"legado": true` (arte que não passou pelo pipeline) — o schema exige uma das duas, nunca ambas.
+**Com referência, `flux2`; texto→imagem sem referência, `flux3`**: o Flux.2 impõe o acabamento CGI do mod por
+cima da referência, o Flux.3 reproduz o dela, mas sem referência segue melhor o prompt (ver "Qual família usar"
+em `docs/pipeline-generate-art.md`). O Flux.3 só tem a variante distilled e usa licença FLUX Kommunity (não Apache), com obrigações de revisão das
 imagens — ver `docs/pipeline-generate-art.md`.
 
 **Quem roda `bun run art` (ou qualquer variante futura) é sempre o Rodrigo, nunca o Claude por conta
