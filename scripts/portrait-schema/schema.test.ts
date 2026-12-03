@@ -83,3 +83,56 @@ describe('geracaoArt.modelo', () => {
     expect(zPortraitConfig.safeParse(comModelo({ familia: 'flux1' })).success).toBe(false);
   });
 });
+
+describe('fenotipos', () => {
+  const LEGADO = { ...RAIZ, legado: true, counts: { male: 4, female: 4 } };
+
+  function comFenotipos(fenotipos: unknown, counts: unknown = LEGADO.counts) {
+    return { ...LEGADO, counts, fenotipos };
+  }
+
+  test('partição completa de 001..N passa', () => {
+    const entrada = comFenotipos({ claro: ['001', '003'], escuro: ['002', '004'] });
+    expect(zPortraitConfig.safeParse(entrada).success).toBe(true);
+  });
+
+  test('espécie sem gênero também aceita fenotipos', () => {
+    const entrada = comFenotipos({ unico: ['001', '002'] }, { genderless: 2 });
+    expect(zPortraitConfig.safeParse(entrada).success).toBe(true);
+  });
+
+  test('a ordem das chaves é preservada', () => {
+    const resultado = zPortraitConfig.parse(comFenotipos({ verao: ['001', '002'], inverno: ['003', '004'] }));
+    expect(Object.keys(resultado.fenotipos!)).toEqual(['verao', 'inverno']);
+  });
+
+  test('gêneros com quantidades diferentes reprovam', () => {
+    const entrada = comFenotipos({ unico: ['001', '002'] }, { male: 2, female: 3 });
+    expect(zPortraitConfig.safeParse(entrada).success).toBe(false);
+    expect(mensagens(entrada)).toContain('quantidades diferentes');
+  });
+
+  test('índice repetido reprova', () => {
+    const entrada = comFenotipos({ a: ['001', '002'], b: ['002', '003', '004'] });
+    expect(mensagens(entrada)).toContain('\\"002\\" aparece mais de uma vez');
+  });
+
+  test('índice fora da faixa reprova', () => {
+    const entrada = comFenotipos({ a: ['001', '002'], b: ['003', '004', '005'] });
+    expect(mensagens(entrada)).toContain('\\"005\\" fora da faixa');
+  });
+
+  test('índice sem fenótipo reprova, listando os ausentes', () => {
+    const entrada = comFenotipos({ a: ['001', '002'] });
+    expect(mensagens(entrada)).toContain('003, 004');
+  });
+
+  test.each([['Primavera'], ['1a'], ['com-hifen']])('nome de fenótipo %p reprova', (nome) => {
+    const entrada = comFenotipos({ [nome]: ['001', '002', '003', '004'] });
+    expect(zPortraitConfig.safeParse(entrada).success).toBe(false);
+  });
+
+  test.each([[['1']], [['0001']], [[]]])('lista %j reprova', (indices) => {
+    expect(zPortraitConfig.safeParse(comFenotipos({ a: indices })).success).toBe(false);
+  });
+});

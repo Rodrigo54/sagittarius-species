@@ -165,6 +165,22 @@
       ],
       "description": "Quantidade de variantes por gênero — precisa bater exato com os PNGs encontrados em assets/portraits/ssm_<name>/<gênero>/. As chaves declaradas SÃO os gêneros da espécie: {male, female} para espécie com gênero, {genderless} para espécie sem."
     },
+    "fenotipos": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]*$"
+      },
+      "additionalProperties": {
+        "minItems": 1,
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^\\d{3}$"
+        }
+      },
+      "description": "Divide as variantes em fenótipos (seletor \"Fenótipo\" do editor de aparência do jogo). Chave = nome do fenótipo (vira sufixo do ID do portrait); valor = índices (\"001\"..\"NNN\") das variantes dele, que viram as cores do fenótipo. Vale igual para todos os gêneros e precisa cobrir todo índice de counts exatamente uma vez. A ordem das chaves é a ordem no jogo. Omitido = um portrait só por gênero."
+    },
     "legado": {
       "description": "Marca que a arte desta espécie não passou pelo pipeline de geração (bun run art). Obrigatório quando não há geracaoArt, proibido quando há.",
       "type": "boolean",
