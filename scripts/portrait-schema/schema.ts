@@ -162,6 +162,27 @@ const zCounts = z
     'Quantidade de variantes por gênero — precisa bater exato com os PNGs encontrados em assets/portraits/ssm_<name>/<gênero>/. As chaves declaradas SÃO os gêneros da espécie: {male, female} para espécie com gênero, {genderless} para espécie sem.'
   );
 
+/** Chave de fenótipo: vira sufixo do ID do portrait no `.txt` gerado
+ * (`ssm_<espécie>_<gênero>_<fenótipo>`), então precisa ser identificador
+ * Clausewitz seguro. */
+const CHAVE_FENOTIPO = /^[a-z][a-z0-9_]*$/;
+
+/** Divide as variantes de cada gênero em fenótipos — no jogo, cada fenótipo
+ * vira um portrait próprio (o seletor "Fenótipo" do editor de aparência) e os
+ * índices dele viram as `character_textures` desse portrait (o seletor
+ * "Cores"). Um mapa só, aplicado igual a todos os gêneros; a ordem das chaves
+ * é a ordem do seletor. */
+const zFenotipos = z
+  .record(
+    z.string().regex(CHAVE_FENOTIPO, 'nome de fenótipo inválido: use letras minúsculas, dígitos e "_", começando por letra.'),
+    z
+      .array(z.string().regex(CHAVE_VARIANTE, 'índice de variante inválido: use 3 dígitos zero-padded ("001").'))
+      .min(1)
+  )
+  .describe(
+    'Divide as variantes em fenótipos (seletor "Fenótipo" do editor de aparência do jogo). Chave = nome do fenótipo (vira sufixo do ID do portrait); valor = índices ("001".."NNN") das variantes dele, que viram as cores do fenótipo. Vale igual para todos os gêneros e precisa cobrir todo índice de counts exatamente uma vez. A ordem das chaves é a ordem no jogo. Omitido = um portrait só por gênero.'
+  );
+
 /** Config de modelo/sampler/resolução do pipeline de geração de arte via IA
  * (`bun run art`). A família escolhe o modelo (Flux.2 Klein ou Flux.3 Image
  * Klein) e, junto com a variante, o template de workflow; o resto do grafo
@@ -318,6 +339,7 @@ const zPortraitConfigBase = z
         'Categorias (abas do editor de império) onde esta espécie aparece, declaradas por extenso — inclusive as que espelham uma classe declarada em species_classes. "sagittarius" nunca é declarada: toda espécie do mod entra nela automaticamente.'
       ),
     counts: zCounts,
+    fenotipos: zFenotipos.optional(),
     legado: z
       .literal(true)
       .optional()
@@ -449,13 +471,67 @@ function validarOrigemDaArte(ctx: z.RefinementCtx, config: z.infer<typeof zPortr
   }
 }
 
+/** O mapa de fenótipos vale igual para todos os gêneros, então todos precisam
+ * ter a mesma quantidade de variantes; e a divisão precisa ser uma partição de
+ * `001..N` — cada índice em exatamente um fenótipo. */
+function validarFenotipos(ctx: z.RefinementCtx, fenotipos: Fenotipos | undefined, counts: Counts): void {
+  if (!fenotipos) return;
+
+  const quantidades = generosDe(counts).map((genero) => quantidadeDe(counts, genero)!);
+  if (new Set(quantidades).size > 1) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['fenotipos'],
+      message: `fenotipos vale para todos os gêneros, mas counts declara quantidades diferentes (${quantidades.join(' × ')}).`,
+    });
+    return;
+  }
+
+  const total = quantidades[0]!;
+  const declarados = Object.values(fenotipos).flat();
+
+  for (const repetido of duplicatas(declarados)) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['fenotipos'],
+      message: `índice "${repetido}" aparece mais de uma vez em fenotipos — cada variante pertence a um fenótipo só.`,
+    });
+  }
+
+  for (const [nome, indices] of Object.entries(fenotipos)) {
+    for (const indice of indices) {
+      if (Number(indice) < 1 || Number(indice) > total) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['fenotipos', nome],
+          message: `índice "${indice}" fora da faixa: counts declara ${total} variantes ("001".."${String(total).padStart(3, '0')}").`,
+        });
+      }
+    }
+  }
+
+  const presentes = new Set(declarados);
+  const ausentes = Array.from({ length: total }, (_, i) => String(i + 1).padStart(3, '0')).filter(
+    (indice) => !presentes.has(indice)
+  );
+  if (ausentes.length > 0) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['fenotipos'],
+      message: `variantes fora de qualquer fenótipo: ${ausentes.join(', ')} — fenotipos precisa cobrir todo índice de counts.`,
+    });
+  }
+}
+
 export const zPortraitConfig = zPortraitConfigBase.superRefine((config, ctx) => {
   validarOrigemDaArte(ctx, config);
   validarVariantesDeGeracaoArt(ctx, config.geracaoArt, config.counts);
+  validarFenotipos(ctx, config.fenotipos, config.counts);
   validarFiliacao(ctx, config.species_classes, config.categories);
 });
 
 export type Counts = z.infer<typeof zCounts>;
+export type Fenotipos = z.infer<typeof zFenotipos>;
 
 /** Os gêneros que a espécie tem, na ordem canônica de `GENEROS_ALVO` — as
  * chaves de `counts`, que também são os nomes das subpastas em `assets/` e em
