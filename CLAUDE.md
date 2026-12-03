@@ -293,7 +293,10 @@ depois do próximo push. O texto da listagem no Steam Workshop fica em `steam-wo
 para publicação. `steam-workshop/description.pt.md` é uma tradução em português do `description.md`, mantida à
 mão — o `publish-workshop` não a lê nem a envia (`steamcmd`/VDF só suporta descrição single-language; ver
 "Publicação no Steam Workshop" abaixo), então atualizar o inglês não atualiza o português sozinho: uma mudança
-na listagem (nova espécie, contagem de retratos/espécies) pede editar os dois arquivos à mão.
+na listagem (nova espécie, contagem de retratos/espécies) pede editar os dois arquivos à mão. A listagem tem
+limites: texto de cada espécie ≤ 200 caracteres, ≤ 5 espécies por aba (as excedentes vão para a nota
+`*(and more: ...)*`) e descrição ≤ 8000 bytes em BBCode — o `publish-workshop` recusa o `description.md` fora
+deles antes de subir qualquer coisa (ver "Limites da descrição" em `docs/pipeline-publish-workshop.md`).
 
 Versionamento segue semver de verdade, só adaptado a conteúdo em vez de software: uma espécie/portrait nova conta
 como **feature** e leva bump de **minor** (`1.14.0` → `1.15.0`), mesmo quando é só arte adicionada, sem mudança de
