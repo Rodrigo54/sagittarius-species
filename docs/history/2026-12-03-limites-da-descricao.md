@@ -20,8 +20,9 @@ Medida já convertida para BBCode:
 | `develop` com a entrada do Season Elves | 8060 | 8206 | — |
 | com a frase do fenótipo do Season Elves | 8114 | 8260 | `Invalid Parameter` |
 
-Os 8000 caracteres do campo de descrição da Steam explicam o resultado. É uma inferência, não uma prova: a Steam
-não confirma o motivo. Com a descrição reduzida para 6831 bytes, o publish seguinte passou a ser o teste.
+Os 8000 caracteres do campo de descrição da Steam explicam o resultado. A Steam não confirma o motivo, mas o
+teste confirmou: com a descrição reduzida para 6831 bytes e nada mais mudado no VDF além do changenote e do
+timestamp, o publish seguinte da 1.17.0 terminou em `Committing update...Success.`
 
 ## As regras
 
