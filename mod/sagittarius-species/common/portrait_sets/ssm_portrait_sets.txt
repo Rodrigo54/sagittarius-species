@@ -116,6 +116,14 @@ ssm_machine = {
   }
 }
 
+ssm_mammalians = {
+  species_class = MAM
+  portraits = {
+    "ssm_default"
+    "ssm_high_elves"
+  }
+}
+
 ssm_molluscoids = {
   species_class = MOL
   portraits = {

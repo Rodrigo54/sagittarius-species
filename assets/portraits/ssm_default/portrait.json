@@ -2,10 +2,12 @@
   "name": "default",
   "rig": "ssm_shared",
   "species_classes": [
-    "HUM"
+    "HUM",
+    "MAM"
   ],
   "categories": [
-    "humanoids"
+    "humanoids",
+    "mammalians"
   ],
   "counts": {
     "male": 25,
