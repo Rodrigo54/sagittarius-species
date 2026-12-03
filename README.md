@@ -19,7 +19,7 @@ into the textures and `.txt`/`.yml` files inside `mod/`.
 
 | Species | Portrait slug | Species class |
 | --- | --- | --- |
-| Humans (augmented realism) | `ssm_default` | HUM |
+| Humans | `ssm_default` | HUM |
 | UN Humans | `ssm_onu_humans` | HUM |
 | Space Elves | `ssm_elves` | HUM |
 | High Elves | `ssm_high_elves` | HUM |
