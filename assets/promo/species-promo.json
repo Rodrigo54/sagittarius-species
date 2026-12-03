@@ -190,6 +190,7 @@
     "titulo": "Season Elves",
     "subtitulo": "Children of the Turning Year",
     "lore": "Elves whose hair, robes and antlers turn with the year: blossom in spring, gold in summer, rust in autumn and frost in winter. Each is born to a season, and no council is complete until all four have a seat at the table.",
+    "fundo": "036",
     "variantes": [
       "female/004",
       "male/001",
