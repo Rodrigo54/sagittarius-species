@@ -99,7 +99,7 @@ Playwright.
 
 Uma `Page` do Playwright é aberta **uma única vez** em `index.ts` (`chromium.launch({ channel: 'msedge' })` —
 usa o Edge já instalado no Windows, sem baixar um Chromium próprio do Playwright pra dentro de `bin/`) e
-reaproveitada entre as 19 espécies.
+reaproveitada entre todas as espécies.
 
 ### Um recurso `file://` só carrega se o documento também for `file://`
 
@@ -132,7 +132,7 @@ DDS. O template as carrega via `@font-face` com URL `file://`.
 
 `scripts/generate-promo/calibracao.ts` calcula, por busca binária dentro do próprio browser (`page.evaluate`),
 o **maior font-size que ainda cabe sem estourar** em cada um dos 3 blocos (título/subtítulo/lore) — testado
-contra o **pior caso real**: o texto mais longo entre as **19 espécies do config inteiro**, nunca uma
+contra o **pior caso real**: o texto mais longo entre **todas as espécies do config**, nunca uma
 aproximação por contagem de caracteres, e medido contra o mesmo motor de renderização (Chromium/Edge) que
 depois tira o screenshot, pra calibração e resultado final nunca divergirem.
 

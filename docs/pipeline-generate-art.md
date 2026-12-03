@@ -3,10 +3,11 @@
 Caminho **alternativo/opt-in** pra produzir os PNGs de origem que o pipeline de portraits consome (ver
 `docs/pipeline-portraits.md`) — em vez de arte desenhada à mão, gera via IA (ComfyUI local, modelo
 **Flux.2 Klein** ou **Flux.3 Image Klein**, escolhido por espécie em `geracaoArt.modelo.familia`) a partir de
-uma receita declarada em `geracaoArt` no `portrait.json` da espécie. Presente em 7 espécies (`ssm_astral`,
-`ssm_claudebot`, `ssm_default`, `ssm_drakelings`, `ssm_mermaids`, `ssm_timbot`, `ssm_vargrosianos`, todas em
-`flux2`); as demais declaram `"legado": true` na raiz — arte que não passou por este pipeline. Toda espécie
-declara uma das duas coisas: sem nenhuma, ou com as duas, o `portrait.json` é recusado pelo schema.
+uma receita declarada em `geracaoArt` no `portrait.json` da espécie. Presente em 8 espécies (`ssm_astral`,
+`ssm_claudebot`, `ssm_default`, `ssm_drakelings`, `ssm_mermaids`, `ssm_season_elves`, `ssm_timbot`,
+`ssm_vargrosianos`, todas em `flux2`); as demais declaram `"legado": true` na raiz — arte que não passou
+por este pipeline. Toda espécie declara uma das duas coisas: sem nenhuma, ou com as duas, o `portrait.json`
+é recusado pelo schema.
 
 **Qual família usar:**
 

@@ -2,7 +2,7 @@
 
 Sagittarius Species é o pacote de retratos para quem sempre quis que o próprio império parecesse ter saído de um corredor de convenção, de um livro de RPG e de uma maratona de ficção científica de madrugada — tudo ao mesmo tempo. Arte assistida por IA, um rig animado compartilhado e uma desculpa legítima pra encher a galáxia de gente que você realmente quer encontrar na tela de diplomacia.
 
-## **20 espécies · 641 retratos · um rig animado compartilhado · atualizado para o Stellaris 4.5**
+## **21 espécies · 665 retratos · um rig animado compartilhado · atualizado para o Stellaris 4.5**
 
 Cada espécie aparece na aba correspondente do editor de império, e o mod ainda registra uma aba própria, Sagittarius.
 
@@ -54,6 +54,8 @@ Cada espécie aparece na aba correspondente do editor de império, e o mod ainda
 
 - 🍃 **Green Elves** — 20 retratos (10 masculinos / 10 femininos)\
   Gente de galho brotando entre as tranças e folha na ponta da orelha, com pele que fotossintetiza tão bem quanto qualquer lavoura do mundo natal. Vivem no ritmo da estação e acham grosseiro qualquer plano que não preveja o inverno.
+- 🍂 **Season Elves** — 24 retratos (12 masculinos / 12 femininos)\
+  Elfos cujo cabelo, vestes e galhadas mudam com o ano: flor na primavera, ouro no verão, ferrugem no outono e geada no inverno. Cada um nasce de uma estação, e nenhum conselho está completo até as quatro terem lugar à mesa.
 
 ## 💀 Necroids
 

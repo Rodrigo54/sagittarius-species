@@ -12,7 +12,7 @@ Clausewitz script.
 ## O que é este projeto
 
 Sagittarius Species é um mod para Stellaris (Paradox Interactive) que adiciona retratos de espécies gerados por IA
-(19 espécies: elfos, moluscos, avianos, ciborgues, necromantes, etc.). Este repositório é um pipeline de
+(21 espécies: elfos, moluscos, avianos, ciborgues, necromantes, etc.). Este repositório é um pipeline de
 conteúdo/assets, não uma aplicação — os comandos de verificação cobrem tipos, testes de lógica e validação das fontes, sem executar o jogo. As duas coisas
 que existem são:
 
@@ -165,7 +165,7 @@ continua versionado por dois motivos: é a **fonte de derivação** do `ssm_shar
 mesh dele) e é a única cópia restante desse mesh/animação, já que o mod de origem não existe mais.
 **`ssm_shared/`** é o fork **derivado** (`bun run shared-rig`, sempre regenerado do zero a partir de
 `sl_shared/`, nunca editado à mão) com o mesh reduzido a um único plano (`pPlaneShape4`), UV remapeada pro
-canvas inteiro e recortado no topo — canvas **980×780** (isotrópico), usado por **todas as 19 espécies** e
+canvas inteiro e recortado no topo — canvas **980×780** (isotrópico), usado por **todas as 21 espécies** e
 ponto de partida pra espécies novas.
 Trocar o rig de uma espécie é só editar `rig` no `portrait.json` e rodar `bun run portrait`, sem passo de
 migração.
@@ -183,9 +183,10 @@ construir um rig de retrato animado do zero: `docs/rig-animacoes.md`.
 
 Caminho **alternativo/opt-in** pra produzir os PNGs de origem que `bun run portrait` consome: gera via IA
 (ComfyUI local, **Flux.2 Klein** ou **Flux.3 Image Klein**, escolhido em `geracaoArt.modelo.familia`,
-obrigatório) a partir de uma receita `geracaoArt` no `portrait.json`. Presente em 7 espécies (`astral`,
-`claudebot`, `default`, `drakelings`, `mermaids`, `timbot`, `vargrosianos`, todas em `flux2`); as demais
-declaram `"legado": true` (arte que não passou pelo pipeline) — o schema exige uma das duas, nunca ambas.
+obrigatório) a partir de uma receita `geracaoArt` no `portrait.json`. Presente em 8 espécies (`astral`,
+`claudebot`, `default`, `drakelings`, `mermaids`, `season_elves`, `timbot`, `vargrosianos`, todas em
+`flux2`); as demais declaram `"legado": true` (arte que não passou pelo pipeline) — o schema exige uma das
+duas, nunca ambas.
 **Com referência, `flux2`; texto→imagem sem referência, `flux3`**: o Flux.2 impõe o acabamento CGI do mod por
 cima da referência, o Flux.3 reproduz o dela, mas sem referência segue melhor o prompt (ver "Qual família usar"
 em `docs/pipeline-generate-art.md`). O Flux.3 só tem a variante distilled e usa licença FLUX Kommunity (não Apache), com obrigações de revisão das

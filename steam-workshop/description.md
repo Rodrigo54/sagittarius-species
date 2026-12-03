@@ -2,7 +2,7 @@
 
 Sagittarius Species is the portrait pack for anyone who's ever wanted their own empire to look like it walked straight out of a con hall, a tabletop splatbook, and a late-night sci-fi marathon — all at once. AI-assisted art, a shared animated rig, and a genuine excuse to fill the galaxy with people you actually want to run into on the diplomacy screen.
 
-## **20 species · 641 portraits · one shared animated rig · updated for Stellaris 4.5**
+## **21 species · 665 portraits · one shared animated rig · updated for Stellaris 4.5**
 
 Every species shows up under its matching tab in the empire creator, and the mod registers a tab of its own, Sagittarius.
 
@@ -54,6 +54,8 @@ Every species shows up under its matching tab in the empire creator, and the mod
 
 - 🍃 **Green Elves** — 20 portraits (10 male / 10 female)\
   Folk with branches budding through their braids and a leaf at the tip of each ear, with skin that photosynthesizes as well as any field back home. They live at the pace of the season and find any plan that ignores winter simply rude.
+- 🍂 **Season Elves** — 24 portraits (12 male / 12 female)\
+  Elves whose hair, robes and antlers turn with the year: blossom in spring, gold in summer, rust in autumn and frost in winter. Each is born to a season, and no council is complete until all four have a seat at the table.
 
 ## 💀 Necroids
 
