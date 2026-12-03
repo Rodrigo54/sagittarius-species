@@ -42,7 +42,9 @@ arte-fonte e mod publicado usam o mesmo nome, sem troca de prefixo entre um e ou
 1. Cada pasta `assets/portraits/ssm_<espécie>/` tem um **`portrait.json` obrigatório**:
    `{ "name": "<espécie sem prefixo>", "rig"?: "sl_shared" | "ssm_shared", "modo"?: "largura"
    | "altura", "ancora"?: "conteudo" | "cabeca", "species_classes": [...], "categories": [...],
-   "counts": { "male", "female" } | { "genderless" }, "legado": true | "geracaoArt": {...} }`.
+   "counts": { "male", "female" } | { "genderless" }, "fenotipos"?: { "<nome>": ["001", ...] },
+   "legado": true | "geracaoArt": {...} }`. `fenotipos` divide as variantes em portraits separados (veja
+   "Fenótipos e o editor de aparência" abaixo).
    `species_classes`/`categories` são a filiação da espécie — o que
    ela é no jogo e em que abas aparece; quem consome é o `generate-taxonomy` (veja
    `docs/pipeline-taxonomy.md`). A origem da arte é sempre declarada: `geracaoArt` (receita do `bun run art`,
@@ -83,13 +85,14 @@ arte-fonte e mod publicado usam o mesmo nome, sem troca de prefixo entre um e ou
    Depois da promoção, remove DDS numerados excedentes dos gêneros declarados. Sem filtro de espécie, também
    remove DDS numerados de espécies/gêneros excluídos e scripts `ssm_*_portrait.txt` sem fonte. Rigs,
    arquivos manuais fora desses padrões e diretórios são preservados. Com filtro, não há limpeza global.
-5. O template do `.txt` gerado é 100% derivado dos gêneros declarados em `counts` e da contagem de
-   arquivos — `clothes_selector`, `attachment_selector` e `custom_attachment_label` são sempre os mesmos valores
+5. O template do `.txt` gerado é 100% derivado dos gêneros declarados em `counts`, de `fenotipos` e da
+   contagem de arquivos — `clothes_selector`, `attachment_selector` e `custom_attachment_label` são sempre os mesmos valores
    constantes em toda espécie hoje; `entity` é `sl_humanoid_01_entity` ou `ssm_humanoid_01_entity` conforme o
    `rig` do `portrait.json` (`RIGS` em `scripts/generate-portraits/types.ts`); `greeting_sound` varia só por
-   gênero (`human_male_greetings_01` / `human_female_greetings_01`, sempre macho pras espécies sem gênero); cada
-   espécie tem sempre um único grupo de retrato por gênero (sufixo `_01`); o bloco `portrait_groups` segue o
-   boilerplate padrão (`game_setup`, `species`, `pop`, `leader`, `ruler`) idêntico ao que já existia manualmente.
+   gênero (`human_male_greetings_01` / `human_female_greetings_01`, sempre macho pras espécies sem gênero); sem
+   `fenotipos`, a espécie tem um único portrait por gênero (sufixo `_01`), e com `fenotipos`, um por gênero ×
+   fenótipo (sufixo = nome do fenótipo); o bloco `portrait_groups` segue o boilerplate padrão (`game_setup`,
+   `species`, `pop`, `leader`, `ruler`).
 
 ### Escolher o `modo` de enquadramento
 
@@ -191,6 +194,48 @@ portrait_groups = {
 Note que `species` sempre resolve para `ssm_elves_male_01` — é assim que o gerador
 (`scripts/generate-portraits/`) trata a regra "só um vale" descrita acima: o escopo `pop` é quem de fato varia
 por gênero.
+
+## Fenótipos e o editor de aparência
+
+O editor de aparência de um líder/governante tem cinco seletores, cada um lido de um campo diferente do
+`.txt` de retrato (chaves de localização e layout em `interface/customize_species_editors.gui` do jogo):
+
+| Seletor | Chave | De onde vem | Neste mod |
+|---|---|---|---|
+| Fenótipo | `LEADER_SUB_PORTRAIT` | os portraits listados no escopo `leader`/`ruler` do `portrait_groups` | um por fenótipo declarado (ou um só, `_01`) |
+| Cores | color variant | o índice dentro de `character_textures` do portrait | as variantes do fenótipo — cada uma é um indivíduo |
+| Estilo de cabelo | `HAIR_STYLE` | `attachment_selector` (`custom_attachment_label` só rotula o seletor) | desativado (`"no_texture"`) |
+| Vestimenta | `CLOTHES` | `clothes_selector` | desativado (`"no_texture"`) |
+| Estágio de evolução | `EVOLUTION_STAGE` | bloco global `portrait_evolution`: texturas com sufixo `_stage_1`/`_stage_2` (cibernetização) e `_ascended` (psiônico), com máscara/decal padrão | nenhuma textura com sufixo |
+
+No vanilla, fenótipo é etnia (`human_female_01`..`05`) e cor é a cor dos olhos. Aqui cada PNG já é o
+personagem inteiro — cabelo e roupa pintados na textura de um plano só —, então o seletor de Cores é quem
+troca de indivíduo.
+
+`fenotipos` no `portrait.json` agrupa as variantes em fenótipos:
+
+```json
+"fenotipos": {
+  "primavera": ["001", "002", "003"],
+  "verao": ["004", "005", "006"],
+  "outono": ["007", "008", "009"],
+  "inverno": ["010", "011", "012"]
+}
+```
+
+- **Um mapa só, para todos os gêneros:** o índice `"004"` é verão em `male/` e em `female/`. Por isso uma
+  espécie com gênero e `fenotipos` precisa de `counts.male == counts.female`.
+- **Partição de `001..N`:** cada índice de `counts` aparece em exatamente um fenótipo — sem repetir, sem
+  sobrar, sem passar de `N`. Os índices de um fenótipo não precisam ser contíguos.
+- **Nome = sufixo do ID:** a chave segue `^[a-z][a-z0-9_]*$` e gera `ssm_<espécie>_<gênero>_<fenótipo>`
+  (`ssm_<espécie>_<fenótipo>` sem gênero). Reordenar os fenótipos não muda os IDs.
+- **Escopos:** `game_setup`, `pop`, `leader` e `ruler` listam todos os fenótipos do gênero, na ordem das
+  chaves — é a ordem do seletor. `species` e `default` apontam só para o primeiro fenótipo do male (ou o
+  único, sem gênero).
+- **Sem rótulo:** o seletor de Fenótipo mostra um número; o jogo não exibe nome de portrait.
+
+Sem `fenotipos`, a espécie tem um portrait por gênero com todas as variantes, sufixo `_01`. Hoje só o
+`ssm_season_elves` declara `fenotipos` (uma estação por fenótipo, três variantes cada).
 
 ## A técnica usada aqui: reaproveitar um rig já pronto
 
