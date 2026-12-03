@@ -1,7 +1,6 @@
 {
   "name": "season_elves",
   "rig": "ssm_shared",
-  "ancora": "cabeca",
   "species_classes": [
     "PLANT",
     "HUM"
