@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { PASTA_RAIZ, PASTA_MOD } from '../shared/paths';
 import { comTimestamp, extrairPrimeiraSecao, gravarTimestamp } from './change-notes';
 import { parseDescriptorMod } from './descriptor';
+import { validarDescricao } from './description-limits';
 import { markdownParaBBCode } from './md-to-bbcode';
 import { montarVdf } from './vdf';
 
@@ -105,7 +106,9 @@ async function main() {
   const descriptor = parseDescriptorMod(await readFile(CAMINHO_DESCRIPTOR, 'utf-8'));
   // title/description são sempre enviados — todo publish (conteúdo ou metadata-only) mantém a
   // descrição da Steam em sincronia com description.md, não só o modo dedicado.
-  const descricaoBbcode = markdownParaBBCode(await readFile(CAMINHO_DESCRIPTION, 'utf-8'));
+  const descricaoMarkdown = await readFile(CAMINHO_DESCRIPTION, 'utf-8');
+  validarDescricao(descricaoMarkdown);
+  const descricaoBbcode = markdownParaBBCode(descricaoMarkdown);
 
   let changenoteBbcode: string | undefined;
   let resumoModo: string;
