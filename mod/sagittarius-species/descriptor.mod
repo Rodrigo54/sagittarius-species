@@ -1,5 +1,5 @@
 name = "Sagittarius Species"
-version = "1.16.1"
+version = "1.17.0"
 path = "mod/sagittarius-species"
 tags = {
 	"Species"
