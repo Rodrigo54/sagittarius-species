@@ -58,7 +58,10 @@ Antes de perguntar qualquer coisa, explore:
   seção, que a espécie só precisa sobrescrever quando quer texto próprio), `vocabulary` (o texto de cada valor de
   enum) e `order` (posição de cada fragmento no prompt). Leia os `templates` antes da entrevista: é o que a
   espécie ganha de graça sem escrever nada. Não pergunte sobre estilo/pose/enquadramento — não são decisão desta
-  skill.
+  skill. **A boca é a exceção**: o `fixed.expression` global não diz nada sobre lábios ou sorriso. Pergunte se a
+  espécie precisa travar a boca fechada; se sim, declare `geracaoArt.base.fixed.expression` com o texto global
+  mais o trecho de boca (copie o de `ssm_mermaids`). O "no smile" com peso endurece e envelhece rostos que a
+  espécie quer suaves — ver "`fixed` sobrescreve..." em `docs/pipeline-generate-art.md`.
 - **`docs/history/2026-07-28-generate-art-v1.md`** — relato da sessão que construiu o pipeline
   original (SDXL, ComfyUI-OOP) e reworkeou `ssm_default` pela primeira vez: bugs/decisões encontrados (máscara de
   fundo invertida, gênero não respeitado em CFG baixo, LoRA incompatível com checkpoint, `steps` baixo demais
@@ -149,16 +152,24 @@ direto pro que falta.
    quando fizer sentido pra anatomia da espécie), pergunte a paleta de opções que cada indivíduo pode sortear
    (não precisa ser todas as opções do enum — geralmente um subconjunto temático). Pergunte também a faixa etária
    (`person.age`).
-7. **Família do modelo** (`modelo.familia`, obrigatória). Pergunte sempre, recomendando `"flux3"`, e explique o
-   trade-off: `"flux3"` (Flux.3 Image Klein distilled, 16 passos — venceu o Flux.2 nas duas amostras comparativas
-   com o mesmo prompt/seed/referência, ver `docs/history/2026-12-02-flux3-klein.md`) ou `"flux2"` (Flux.2 Klein, 4
-   passos na distilled, bem mais rápido por imagem; é a família das espécies geradas antes do Flux.3).
+7. **Família do modelo** (`modelo.familia`, obrigatória). Pergunte sempre, e recomende pela presença de
+   referência: **com `referenceImage`, `"flux2"`** (Flux.2 Klein, 4 passos na distilled, bem mais rápido; usa a
+   referência para composição e paleta e impõe a textura CGI do mod por cima); **sem referência (texto→imagem),
+   `"flux3"`** (Flux.3 Image Klein distilled, 16 passos; estilo pintado próprio e mais fiel ao prompt). Explique
+   o porquê: com referência, o Flux.3 reproduz o acabamento dela, qualquer que seja, e copia rosto e roupa; sem
+   referência, nada ancora composição e paleta entre as variantes. Ver "Qual família usar" em
+   `docs/pipeline-generate-art.md`.
 8. **Variante e proporção** (`modelo.variant`/`steps`/`cfg`/`aspectRatio`). No `flux3` só existe `"distilled"`
    (16 passos, CFG=1) — não pergunte a variante, omita o campo. No `flux2`, explique: `"distilled"` (**padrão**,
    4 passos, CFG=1, ~5x mais rápido — o negativo é descartado nessa variante) ou `"base"` (20 passos, CFG=5,
    negativo real, pro lote final quando a qualidade extra compensar). Ofereça os valores já usados nas
    espécies-exemplo como padrão pronto (`aspectRatio` costuma bastar declarar; `steps`/`cfg` só se o usuário
    quiser desviar do padrão da família/variante escolhida).
+9. **Quanto a referência manda** (`modelo.referenceEnd`), só quando há `referenceImage`. Pergunte se os
+   indivíduos devem sair parecidos com a referência ou só guiados por ela. Ausente = referência em todos os
+   passos (o modelo tende a copiá-la). `0.5` = só na metade inicial: ela passa composição, pose e paleta e o
+   texto define o rosto e a roupa (é o que `ssm_season_elves` usa). Abaixo disso o rosto fica quase todo a cargo
+   do texto e já saiu envelhecido.
 
 **Portão de confirmação obrigatório.** Depois da entrevista, resuma tudo (`species`, `torso`, imagens de referência
 por gênero, paletas por seção, `modelo` com a família) e pergunte explicitamente, com `AskUserQuestion`, algo como "Chegamos a
@@ -180,7 +191,7 @@ pergunte de novo. Só depois disso, escreva qualquer coisa.
       "hair"?: { "extra"?: "..." } // texto que acompanha o cabelo em toda variante
     },
     // modelo é obrigatório; "base" só existe na família flux2
-    "modelo": { "familia": "flux3" | "flux2", "variant"?: "distilled" | "base", "steps"?: N, "cfg"?: N, "aspectRatio"?: "2:3" },
+    "modelo": { "familia": "flux3" | "flux2", "variant"?: "distilled" | "base", "steps"?: N, "cfg"?: N, "aspectRatio"?: "2:3", "referenceEnd"?: 0.5 },
     "male":   { "person": { "gender": "Male" },   "referenceImage"?: ["assets/portraits/ssm_<esp>/reference_male.png", ...],   "variantes": { "001": {...}, ... } },
     "female": { "person": { "gender": "Female" }, "referenceImage"?: ["assets/portraits/ssm_<esp>/reference_female.png", ...], "variantes": { "001": {...}, ... } }
     // ou "genderless": { "variantes": {...} } pra espécie sem gênero (counts: { genderless: N })

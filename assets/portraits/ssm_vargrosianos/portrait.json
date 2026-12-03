@@ -17,6 +17,9 @@
         "archetype": "Alien",
         "template": "<species.archetype> humanoid, elongated smooth skull with fine subtle ridges, pointed ears, refined aristocratic bone structure, sleek sci-fi officer aesthetic"
       },
+      "fixed": {
+        "expression": "calm neutral expression, relaxed face, soft friendly gaze, (lips fully closed, flat closed lips, closed-mouth expression, neutral straight mouth, no smile, no grin, no teeth visible:1.3), approachable, looking directly at the camera"
+      },
       "torso": {
         "state": "FullyCovered",
         "template": "high-collared navy blue military uniform with gold trim, ornate pauldron shoulder armor, dark cape draped over one shoulder, gemstone insignia at the chest"

@@ -246,6 +246,50 @@ describe('montarPrompt — flux3', () => {
   });
 });
 
+describe('montarPrompt — modelo.referenceEnd', () => {
+  // [família, template, id do nó que recebe o positivo (CFGGuider no flux2, KSampler no flux3)]
+  const FAMILIAS: Array<[GeracaoArtModelo['familia'], () => PromptComfyUI, string]> = [
+    ['flux2', templateBase, '10'],
+    ['flux3', templateFlux3, '7'],
+  ];
+
+  test.each(FAMILIAS)('%s: referência em [0, 0.5] e texto puro em [0.5, 1], combinados no positivo', (familia, template, idSampler) => {
+    const w = montarPrompt(template(), PROMPTS, {
+      seed: 1,
+      filenamePrefix: 'p',
+      modelo: { familia, referenceEnd: 0.5 },
+      imagensReferenciaEnviadas: ['ref1.png'],
+    });
+    const [idCombinado] = w[idSampler]!.inputs.positive as [string, number];
+    const combinado = w[idCombinado]!;
+    expect(combinado.class_type).toBe('ConditioningCombine');
+
+    const inicio = w[(combinado.inputs.conditioning_1 as [string, number])[0]]!;
+    const resto = w[(combinado.inputs.conditioning_2 as [string, number])[0]]!;
+    expect(inicio.class_type).toBe('ConditioningSetTimestepRange');
+    expect([inicio.inputs.start, inicio.inputs.end]).toEqual([0, 0.5]);
+    const [idComReferencia] = inicio.inputs.conditioning as [string, number];
+    expect(w[idComReferencia]!.class_type).toMatch(/^Reference(Multi)?Latent$/);
+    expect(resto).toEqual({
+      class_type: 'ConditioningSetTimestepRange',
+      inputs: { conditioning: ['4', 0], start: 0.5, end: 1 },
+    });
+  });
+
+  test.each(FAMILIAS)('%s: referenceEnd 1 monta o mesmo grafo que sem o campo', (familia, template) => {
+    const opcoes = { seed: 1, filenamePrefix: 'p', imagensReferenciaEnviadas: ['ref1.png'] };
+    const semCampo = montarPrompt(template(), PROMPTS, { ...opcoes, modelo: { familia } });
+    const comUm = montarPrompt(template(), PROMPTS, { ...opcoes, modelo: { familia, referenceEnd: 1 } });
+    expect(comUm).toEqual(semCampo);
+  });
+
+  test.each(FAMILIAS)('%s: sem referência, referenceEnd não cria nó nenhum', (familia, template) => {
+    const base = template();
+    const w = montarPrompt(base, PROMPTS, { seed: 1, filenamePrefix: 'p', modelo: { familia, referenceEnd: 0.5 } });
+    expect(Object.keys(w).length).toBe(Object.keys(base).length);
+  });
+});
+
 describe('montarPrompt — templates reais de scripts/comfyui/', () => {
   const CASOS: Array<[string, GeracaoArtModelo, string]> = [
     ['ssm_species_portrait_workflow.json', { familia: 'flux2', variant: 'base' }, 'ReferenceLatent'],

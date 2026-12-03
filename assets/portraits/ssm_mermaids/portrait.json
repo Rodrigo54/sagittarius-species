@@ -20,6 +20,9 @@
         "archetype": "Mermaid",
         "template": "<species.archetype>, aquatic humanoid, ordinary everyday person adapted to life underwater, otherwise just like humans, fantasy mermaid/merman aesthetic, not a warrior or soldier"
       },
+      "fixed": {
+        "expression": "calm neutral expression, relaxed face, soft friendly gaze, (lips fully closed, flat closed lips, closed-mouth expression, neutral straight mouth, no smile, no grin, no teeth visible:1.3), approachable, looking directly at the camera"
+      },
       "torso": {
         "state": "CroppedSleeved",
         "template": "cropped lightweight <torso.primary_color>-colored fish-scale top, thin flexible scale mesh lying smooth and loose over the torso, small closely overlapping iridescent fish scales like real fish skin, soft and pliable rather than rigid plates, long <torso.primary_color>-colored fish-scale sleeves flush with the shoulders, covering the chest, shoulders and arms, small flat starfish-shaped ornament set flush into the scale mesh at the center of the chest, bare toned midriff with visible abs, high-waisted pale gold fish-scale waistband, wide band of overlapping scales dipping to a downward point at the center of the waist in a V shape, below the waistband a <torso.secondary_color>-colored scaled fish tail, waistband visible within frame"

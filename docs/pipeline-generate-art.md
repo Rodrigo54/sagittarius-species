@@ -8,6 +8,17 @@ uma receita declarada em `geracaoArt` no `portrait.json` da espécie. Presente e
 `flux2`); as demais declaram `"legado": true` na raiz — arte que não passou por este pipeline. Toda espécie
 declara uma das duas coisas: sem nenhuma, ou com as duas, o `portrait.json` é recusado pelo schema.
 
+**Qual família usar:**
+
+- **Com referência (`referenceImage`): `flux2`.** O Flux.2 usa a referência para composição e paleta e impõe
+  por cima o acabamento CGI limpo do mod. O Flux.3 reproduz o acabamento da referência, qualquer que seja:
+  referência fotográfica sai fotográfica, render de metal gasto sai metal gasto.
+- **Texto→imagem, sem referência: `flux3`.** Sem referência, o Flux.3 gera um estilo pintado próprio e segue o
+  prompt (cabelo, olhos, tom de pele, roupa) com mais fidelidade que o Flux.2. Sem referência, porém, nada
+  ancora composição e paleta entre as variantes de uma espécie.
+
+Os testes que levaram a essa regra: `docs/history/2026-12-02-flux3-upsampler-e-referencia.md`.
+
 **Quem roda `bun run art` (ou qualquer variante futura) é sempre o Rodrigo, nunca o Claude por conta
 própria** — geração de imagem consome GPU local por vários segundos a minutos por variante, e rodar sem avisar
 pode travar a máquina no meio de outra coisa. Claude pode editar `portrait.json`/prompts/pipeline, rodar
@@ -101,6 +112,22 @@ posicionais escritos depois da flag.
   Na API do ComfyUI, as entradas dinâmicas desse node são serializadas como `pai.filho`
   (`"resolution.megapixels"`, `"images.image0"`). O peso relativo entre várias referências no Flux.3 ainda
   não foi medido.
+  **No Flux.3, a referência define o acabamento.** O Flux.2 aplica o próprio estilo CGI por cima da referência;
+  o Flux.3 herda o da imagem que recebe, mesmo com `referenceEnd` 0,5: uma referência quase fotográfica sai
+  quase fotográfica, uma cel-shaded sai cel-shaded. Sem referência, ele gera um estilo pintado próprio. Por isso
+  o `flux3` é a família para texto→imagem, e o `flux2` para quem declara `referenceImage` (ver "Qual família
+  usar" no topo).
+  **`modelo.referenceEnd` limita a referência ao começo do sampling, nas duas famílias.** Com a referência em
+  todos os passos, o modelo tende a copiá-la: rosto, roupa, acabamento, cabelo e tom de pele saem dela, por mais
+  que o texto peça outra coisa (nem `ReferenceLatent` nem `ReferenceMultiLatent` têm parâmetro de força). Com
+  `referenceEnd` < 1, `recortarReferencia` (`workflow.ts`) passa o positivo com referência por um
+  `ConditioningSetTimestepRange` de 0 a `referenceEnd` e o positivo só com texto (node `4`) por outro de
+  `referenceEnd` a 1, e junta os dois num `ConditioningCombine` antes do `CFGGuider`/`KSampler`. No começo a
+  referência fixa composição, pose, paleta e a feição geral; depois o texto define o indivíduo. Cortar cedo
+  demais deixa o rosto quase todo a cargo do texto (nos elfos das estações, 0,35 saiu envelhecido; 0,5 é o valor
+  em uso). O negativo segue com referência em todos os passos, sem efeito no CFG 1. Ausente (ou 1), o grafo é o
+  mesmo de sempre, sem nó a mais. No Flux.2 distilled, com 4 passos, o corte é grosseiro: 0,5 deixa a
+  referência em 2 passos.
   **No Flux.2, a ordem de `referenceImage` importa** (`workflow.ts`, montagem da cadeia): cada imagem gera um node
   `ReferenceLatent` novo que recebe a *conditioning já processada pela anterior* como entrada (`ReferenceLatent(N)`
   → `conditioning: ReferenceLatent(N-1)`), empilhando na lista `reference_latents` — não é uma mistura simétrica
@@ -114,7 +141,8 @@ posicionais escritos depois da flag.
   quando fixos pra toda espécie), `modelo` (**obrigatório**: `familia` `"flux2"` ou `"flux3"`, também
   obrigatória; `variant` `"distilled"` (padrão) ou `"base"` — só existe no `flux2`, e `flux3` + `"base"` é erro
   de validação; `steps`/`cfg`, com padrão por família/variante — `flux2` distilled 4/1, `flux2` base 20/5,
-  `flux3` distilled 16/1 — e `aspectRatio`; sem checkpoint/LoRA/sampler, ver `scripts/portrait-schema/schema.ts`),
+  `flux3` distilled 16/1 —, `aspectRatio` e `referenceEnd`, a fração inicial dos passos em que a referência
+  age, padrão 1, ver acima; sem checkpoint/LoRA/sampler, ver `scripts/portrait-schema/schema.ts`),
   `male`/`female`/`genderless` (`referenceImage`
   como **lista** de imagens de referência/conceito por gênero + `variantes` nomeadas `"001"`..`"NNN"`, uma por
   indivíduo, contagem batendo exato com `counts.<gênero>` — conferido pelo schema via `.superRefine`). Cada
@@ -203,8 +231,15 @@ Por isso `species` só é aceita em `geracaoArt.base` — declará-la num bloco 
 
 `fixed.style`/`view`/`pose`/`expression`/`negative` (`base.json`) valem por padrão para **todas** as espécies —
 é o que garante o mesmo enquadramento/pose/estilo de arte em todo o mod. Uma espécie cujo corpo não cabe nesse
-texto genérico (ex.: um robô sem boca, onde `fixed.expression` presume lábios: "lips fully closed...") declara
-`geracaoArt.base.fixed.<chave>` com o texto próprio. Mesma sintaxe de interpolação de um `template` de seção, e
+texto genérico (ex.: um robô sem rosto humano) declara `geracaoArt.base.fixed.<chave>` com o texto próprio.
+
+**A boca é decisão da espécie, não do global.** O `fixed.expression` de `base.json` descreve só a expressão
+calma e o olhar para a câmera, sem nada sobre lábios ou sorriso: um "no smile" forte vale para uma espécie e
+endurece o rosto de outra. Quem precisa travar a boca fechada (contra sorriso com dentes) declara o
+`fixed.expression` inteiro com esse trecho. É o caso de `ssm_astral`, `ssm_default`, `ssm_drakelings`,
+`ssm_mermaids`, `ssm_timbot` e `ssm_vargrosianos`, que carregam o texto com
+`(lips fully closed, ..., no teeth visible:1.3)`. A lista contra sorriso do negativo continua global e só age na
+variante `base` do Flux.2. Mesma sintaxe de interpolação de um `template` de seção, e
 o mesmo comportamento de "nível mais específico vence" — texto **inteiro substituído**, nunca concatenado como
 `extra`. Só existe em `geracaoArt.base`, pela mesma regra de `species`: um traço fixo vale pra espécie inteira,
 não por gênero/variante. Chave ausente = usa o texto global de `base.json`, igual toda espécie que não declara
@@ -219,8 +254,8 @@ não por gênero/variante. Chave ausente = usa o texto global de `base.json`, ig
 | cobertura de campo, obrigatoriedade | `generate-art/validacao.ts` | antes de enfileirar, sobre todas as variantes de todos os gêneros |
 
 Histórico do pipeline (bugs, decisões e configurações testadas, que não refletem o código atual):
-`docs/history/2026-07-28-generate-art-v1.md`, `docs/history/2026-08-08-generate-art-schema-proprio.md` e
-`docs/history/2026-12-02-flux3-klein.md`.
+`docs/history/2026-07-28-generate-art-v1.md`, `docs/history/2026-08-08-generate-art-schema-proprio.md`,
+`docs/history/2026-12-02-flux3-klein.md` e `docs/history/2026-12-02-referencia-parcial.md`.
 
 ## Setup do ComfyUI local (Stability Matrix)
 
@@ -332,9 +367,16 @@ saída". Licença Apache 2.0 (Klein 4B).
 `qwen3vl_4b_int8_convrot.safetensors` (4.52GB, tipo `flux3` no `CLIPLoader`) em `Models/TextEncoders/`, e o
 mesmo VAE `flux2-vae.safetensors` do Flux.2. Fonte `black-forest-labs/flux-3-image-klein-comfy` (**gated**),
 suporte nativo no ComfyUI desde a v0.41, sem custom node. Só a distilled está instalada (16 passos, CFG=1); a
-base, os pesos bf16/nvfp4 e o prompt upsampler Qwen3.5 9B (`TextGenerateV2`, 6–17GB) do mesmo repositório não
-são usados. Workflows de teste: `flux2_vs_flux3_klein_teste.json` e `amostra_elfos_estacoes_flux2_vs_flux3.json`
-(Flux.2 distilled × Flux.3 com o mesmo prompt, seed e referência, lado a lado).
+base e os pesos bf16/nvfp4 do mesmo repositório não são usados. O prompt upsampler oficial
+`qwen3.5_9b_flux3_prompt_upsampler_w4a8.safetensors` (6,7GB, `Models/TextEncoders/`, nó `TextGenerateV2`) está
+instalado só para testes e fica fora do pipeline. Sem referência, não muda o acabamento, mas faz o Flux.3
+seguir o prompt com mais fidelidade; com referência, o system prompt de edição da BFL manda preservar
+identidade e roupa da imagem recebida, e o ganho some. Roda na RTX 3060 (pesos
+int4, ativação int8). Workflows de teste: `flux2_vs_flux3_klein_teste.json`,
+`amostra_elfos_estacoes_flux2_vs_flux3.json` (Flux.2 distilled × Flux.3 com o mesmo prompt, seed e referência,
+lado a lado), `teste_upsampler_elfos.json` (upsampler × referência), `teste_flux3_ref_flux2.json` (Flux.3 com
+uma saída do Flux.2 como referência), `teste_forca_latente_flux3.json` (latente da referência × força) e
+`teste_default_flux3.json` (`ssm_default` male 001, Flux.3 × Flux.2).
 **Licença: FLUX Kommunity License v1.0** (não Apache) — uso não comercial, ou uso comercial das imagens
 geradas por quem fatura menos de US$ 5 milhões/ano; as imagens geradas (Output) não são obra derivada e a BFL
 não reivindica propriedade sobre elas. Obrigações da seção 2.e: aplicar filtro de conteúdo **ou** revisar as
