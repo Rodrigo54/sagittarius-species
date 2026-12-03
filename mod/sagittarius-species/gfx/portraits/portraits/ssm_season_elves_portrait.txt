@@ -1,0 +1,241 @@
+portraits = {
+  ssm_season_elves_male_primavera = {
+    entity = "ssm_humanoid_01_entity"
+    clothes_selector = "no_texture"
+    attachment_selector = "no_texture"
+    greeting_sound = "human_male_greetings_01"
+    custom_attachment_label = "HAIR_STYLE"
+    character_textures = {
+      "gfx/models/portraits/ssm_season_elves/male/001.dds"
+      "gfx/models/portraits/ssm_season_elves/male/002.dds"
+      "gfx/models/portraits/ssm_season_elves/male/003.dds"
+    }
+  }
+  ssm_season_elves_male_verao = {
+    entity = "ssm_humanoid_01_entity"
+    clothes_selector = "no_texture"
+    attachment_selector = "no_texture"
+    greeting_sound = "human_male_greetings_01"
+    custom_attachment_label = "HAIR_STYLE"
+    character_textures = {
+      "gfx/models/portraits/ssm_season_elves/male/004.dds"
+      "gfx/models/portraits/ssm_season_elves/male/005.dds"
+      "gfx/models/portraits/ssm_season_elves/male/006.dds"
+    }
+  }
+  ssm_season_elves_male_outono = {
+    entity = "ssm_humanoid_01_entity"
+    clothes_selector = "no_texture"
+    attachment_selector = "no_texture"
+    greeting_sound = "human_male_greetings_01"
+    custom_attachment_label = "HAIR_STYLE"
+    character_textures = {
+      "gfx/models/portraits/ssm_season_elves/male/007.dds"
+      "gfx/models/portraits/ssm_season_elves/male/008.dds"
+      "gfx/models/portraits/ssm_season_elves/male/009.dds"
+    }
+  }
+  ssm_season_elves_male_inverno = {
+    entity = "ssm_humanoid_01_entity"
+    clothes_selector = "no_texture"
+    attachment_selector = "no_texture"
+    greeting_sound = "human_male_greetings_01"
+    custom_attachment_label = "HAIR_STYLE"
+    character_textures = {
+      "gfx/models/portraits/ssm_season_elves/male/010.dds"
+      "gfx/models/portraits/ssm_season_elves/male/011.dds"
+      "gfx/models/portraits/ssm_season_elves/male/012.dds"
+    }
+  }
+  ssm_season_elves_female_primavera = {
+    entity = "ssm_humanoid_01_entity"
+    clothes_selector = "no_texture"
+    attachment_selector = "no_texture"
+    greeting_sound = "human_female_greetings_01"
+    custom_attachment_label = "HAIR_STYLE"
+    character_textures = {
+      "gfx/models/portraits/ssm_season_elves/female/001.dds"
+      "gfx/models/portraits/ssm_season_elves/female/002.dds"
+      "gfx/models/portraits/ssm_season_elves/female/003.dds"
+    }
+  }
+  ssm_season_elves_female_verao = {
+    entity = "ssm_humanoid_01_entity"
+    clothes_selector = "no_texture"
+    attachment_selector = "no_texture"
+    greeting_sound = "human_female_greetings_01"
+    custom_attachment_label = "HAIR_STYLE"
+    character_textures = {
+      "gfx/models/portraits/ssm_season_elves/female/004.dds"
+      "gfx/models/portraits/ssm_season_elves/female/005.dds"
+      "gfx/models/portraits/ssm_season_elves/female/006.dds"
+    }
+  }
+  ssm_season_elves_female_outono = {
+    entity = "ssm_humanoid_01_entity"
+    clothes_selector = "no_texture"
+    attachment_selector = "no_texture"
+    greeting_sound = "human_female_greetings_01"
+    custom_attachment_label = "HAIR_STYLE"
+    character_textures = {
+      "gfx/models/portraits/ssm_season_elves/female/007.dds"
+      "gfx/models/portraits/ssm_season_elves/female/008.dds"
+      "gfx/models/portraits/ssm_season_elves/female/009.dds"
+    }
+  }
+  ssm_season_elves_female_inverno = {
+    entity = "ssm_humanoid_01_entity"
+    clothes_selector = "no_texture"
+    attachment_selector = "no_texture"
+    greeting_sound = "human_female_greetings_01"
+    custom_attachment_label = "HAIR_STYLE"
+    character_textures = {
+      "gfx/models/portraits/ssm_season_elves/female/010.dds"
+      "gfx/models/portraits/ssm_season_elves/female/011.dds"
+      "gfx/models/portraits/ssm_season_elves/female/012.dds"
+    }
+  }
+}
+
+portrait_groups = {
+  ssm_season_elves = {
+    default = ssm_season_elves_male_primavera
+    game_setup = {
+      add = {
+        trigger = {
+          ruler = {
+            OR = {
+              gender = female
+              gender = indeterminable
+            }
+          }
+        }
+        portraits = {
+          ssm_season_elves_female_primavera
+          ssm_season_elves_female_verao
+          ssm_season_elves_female_outono
+          ssm_season_elves_female_inverno
+        }
+      }
+      add = {
+        trigger = {
+          ruler = {
+            OR = {
+              gender = male
+              gender = indeterminable
+            }
+          }
+        }
+        portraits = {
+          ssm_season_elves_male_primavera
+          ssm_season_elves_male_verao
+          ssm_season_elves_male_outono
+          ssm_season_elves_male_inverno
+        }
+      }
+    }
+    species = {
+      # generic portrait for a species
+      add = {
+        portraits = {
+          ssm_season_elves_male_primavera
+        }
+      }
+    }
+    pop = {
+      #for a specific pop
+      add = {
+        trigger = {
+          NOR = {
+            species = {
+              species_gender = male
+            }
+          }
+        }
+        portraits = {
+          ssm_season_elves_female_primavera
+          ssm_season_elves_female_verao
+          ssm_season_elves_female_outono
+          ssm_season_elves_female_inverno
+        }
+      }
+      add = {
+        trigger = {
+          NOR = {
+            species = {
+              species_gender = female
+            }
+          }
+        }
+        portraits = {
+          ssm_season_elves_male_primavera
+          ssm_season_elves_male_verao
+          ssm_season_elves_male_outono
+          ssm_season_elves_male_inverno
+        }
+      }
+    }
+    leader = {
+      # scientists, generals, admirals, governor
+      add = {
+        trigger = {
+          OR = {
+            gender = female
+            gender = indeterminable
+          }
+        }
+        portraits = {
+          ssm_season_elves_female_primavera
+          ssm_season_elves_female_verao
+          ssm_season_elves_female_outono
+          ssm_season_elves_female_inverno
+        }
+      }
+      add = {
+        trigger = {
+          OR = {
+            gender = male
+            gender = indeterminable
+          }
+        }
+        portraits = {
+          ssm_season_elves_male_primavera
+          ssm_season_elves_male_verao
+          ssm_season_elves_male_outono
+          ssm_season_elves_male_inverno
+        }
+      }
+    }
+    ruler = {
+      # portraits used for rulers
+      add = {
+        trigger = {
+          OR = {
+            gender = female
+            gender = indeterminable
+          }
+        }
+        portraits = {
+          ssm_season_elves_female_primavera
+          ssm_season_elves_female_verao
+          ssm_season_elves_female_outono
+          ssm_season_elves_female_inverno
+        }
+      }
+      add = {
+        trigger = {
+          OR = {
+            gender = male
+            gender = indeterminable
+          }
+        }
+        portraits = {
+          ssm_season_elves_male_primavera
+          ssm_season_elves_male_verao
+          ssm_season_elves_male_outono
+          ssm_season_elves_male_inverno
+        }
+      }
+    }
+  }
+}

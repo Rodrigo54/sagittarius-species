@@ -39,9 +39,10 @@ instalado em qualquer Windows, evitando adicionar mais um binário vendorizado a
   puro (`trim.ts` mede a bounding box via `magick identify`, `composicao.ts` escala essa medida, `template.ts`
   posiciona a `<img>` com offset negativo dentro de um container `overflow: hidden`) — uma etapa de I/O a menos
   por personagem por execução.
-- **Duas armadilhas do ImageMagick desapareceram por completo**: `-gravity` vazando de dentro de `( ... )` pros
-  comandos seguintes, e o parser de `caption:@arquivo`/`-font` engolindo `\` de caminho Windows. Nenhuma das
-  duas tem equivalente em CSS.
+- **Três armadilhas do ImageMagick desapareceram por completo**: `-gravity` vazando de dentro de `( ... )` pros
+  comandos seguintes, o parser de `caption:@arquivo`/`-font` engolindo `\` de caminho Windows, e o degradê, que
+  precisava ser um `gradient:black-none` vertical girado -90° pra sair na horizontal. Nenhuma das três tem
+  equivalente em CSS: o degradê virou um `linear-gradient(to right, ...)` direto.
 
 ## Decisões de arquitetura confirmadas na entrevista
 

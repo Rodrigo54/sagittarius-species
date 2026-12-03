@@ -1,6 +1,6 @@
 {
   "_comment": "Gerado por scripts/extract-vanilla-keys.ts a partir da instalação local do Stellaris. Não editar à mão — rode \"bun scripts/extract-vanilla-keys.ts\" de novo pra atualizar.",
-  "generatedAt": "2026-09-05T21:02:28.188Z",
+  "generatedAt": "2026-12-02T16:02:03.465Z",
   "stellarisPath": "D:/SteamLibrary/steamapps/common/Stellaris",
   "army": [
     "abomination_army",
@@ -158,6 +158,7 @@
     "crystal_ship_small_yellow_elite",
     "crystal_splitter_ship_large_blue",
     "crystal_station_large",
+    "cultural_envoy_ship",
     "cutholoids",
     "cutholoids_hatchling",
     "cutholoids_juvenile",

@@ -11,5 +11,6 @@
   "counts": {
     "male": 21,
     "female": 19
-  }
+  },
+  "legado": true
 }

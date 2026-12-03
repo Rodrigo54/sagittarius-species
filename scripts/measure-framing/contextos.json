@@ -815,6 +815,39 @@
       "ressalvas": []
     },
     {
+      "arquivo": "endscreen.gui",
+      "caminho": [
+        "<guiTypes>",
+        "endscreen_forceofwill_view",
+        "portrait_window",
+        "portrait"
+      ],
+      "sprite": "GFX_portrait_gamesetup_mask_character_without_room",
+      "scale": 0.566,
+      "janela": {
+        "x0": -7.06713780918728,
+        "y0": -3.53356890459364,
+        "x1": 957.5971731448764,
+        "y1": 340.9893992932862
+      },
+      "semRecorte": false,
+      "ressalvas": []
+    },
+    {
+      "arquivo": "endscreen.gui",
+      "caminho": [
+        "<guiTypes>",
+        "endscreen_forceofwill_view",
+        "species_window",
+        "species"
+      ],
+      "sprite": "GFX_portrait_character",
+      "scale": 0.25,
+      "janela": null,
+      "semRecorte": true,
+      "ressalvas": []
+    },
+    {
       "arquivo": "envoy_selection_view.gui",
       "caminho": [
         "<guiTypes>",
@@ -1702,6 +1735,44 @@
       "scale": 1,
       "janela": null,
       "semRecorte": true,
+      "ressalvas": []
+    },
+    {
+      "arquivo": "paragon_ui_types.gui",
+      "caminho": [
+        "<guiTypes>",
+        "paragon_portrait_container_delegate",
+        "character_portrait_container_clipping_mask",
+        "character_portrait"
+      ],
+      "sprite": "GFX_portrait_character_mid_close_up",
+      "scale": 0.29,
+      "janela": {
+        "x0": 162.0689655172414,
+        "y0": 24.13793103448276,
+        "x1": 403.448275862069,
+        "y1": 341.3793103448276
+      },
+      "semRecorte": false,
+      "ressalvas": []
+    },
+    {
+      "arquivo": "paragon_ui_types.gui",
+      "caminho": [
+        "<guiTypes>",
+        "paragon_portrait_container_gestalt_faction_ideology",
+        "character_portrait_container_clipping_mask",
+        "character_portrait"
+      ],
+      "sprite": "GFX_portrait_character_mid_close_up",
+      "scale": 0.24,
+      "janela": {
+        "x0": 166.66666666666669,
+        "y0": 83.33333333333334,
+        "x1": 437.5,
+        "y1": 370.83333333333337
+      },
+      "semRecorte": false,
       "ressalvas": []
     },
     {

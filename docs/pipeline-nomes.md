@@ -35,8 +35,8 @@ leitura, não bloco lixo no `.txt`. `scripts/extract-vanilla-keys.ts` é auxilia
   que existam em `scripts/vanilla-keys.json` — um snapshot de `army`/`ship_size`/`planet_class` e `languages`
   extraído da instalação local do Stellaris via `bun scripts/extract-vanilla-keys.ts` (rode de novo manualmente
   quando o jogo receber patch relevante; a instalação vem de `STELLARIS_PATH` no `.env`, com override posicional opcional). Essa
-  validação existe porque chaves inventadas (`android_defense_army`, `sponsored_coloniser`) não davam erro
-  nenhum até o cwtools rodar — agora travam a geração.
+  validação existe porque o jogo aceita uma chave inexistente (ex.: `android_defense_army`,
+  `sponsored_coloniser`) sem erro nenhum, e só o cwtools a acusaria.
 
 ## Composição e sincronização
 

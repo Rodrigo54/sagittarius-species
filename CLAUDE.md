@@ -12,7 +12,7 @@ Clausewitz script.
 ## O que é este projeto
 
 Sagittarius Species é um mod para Stellaris (Paradox Interactive) que adiciona retratos de espécies gerados por IA
-(19 espécies: elfos, moluscos, avianos, ciborgues, necromantes, etc.). Este repositório é um pipeline de
+(21 espécies: elfos, moluscos, avianos, ciborgues, necromantes, etc.). Este repositório é um pipeline de
 conteúdo/assets, não uma aplicação — os comandos de verificação cobrem tipos, testes de lógica e validação das fontes, sem executar o jogo. As duas coisas
 que existem são:
 
@@ -74,7 +74,7 @@ bun run publish-workshop -- [-m|--metadata-only]   # bun scripts/publish-worksho
   do quadro de retrato era estimado a olho em screenshots, e esse número define o teto permanente da composição
   de toda arte futura — veja "Enquadramento" em `docs/rig.md`:
   - `scripts/measure-framing/index.ts` — deriva dos `.gui` do Stellaris a janela visível do retrato em cada
-    contexto de UI (122 contextos), gravando `contextos.json`. **Se revalida sozinho** a cada patch da Paradox:
+    contexto de UI (126 contextos), gravando `contextos.json`. **Se revalida sozinho** a cada patch da Paradox:
     é só rodar de novo. A instalação vem de `STELLARIS_PATH` no `.env` (aceita override por argumento).
   - `scripts/measure-framing/medir-prints.ts` — lê screenshots com a arte de calibração instalada e mede a
     relação entre coordenadas do sprite e do canvas. É a única etapa que exige o jogo aberto; o resultado está
@@ -165,13 +165,13 @@ continua versionado por dois motivos: é a **fonte de derivação** do `ssm_shar
 mesh dele) e é a única cópia restante desse mesh/animação, já que o mod de origem não existe mais.
 **`ssm_shared/`** é o fork **derivado** (`bun run shared-rig`, sempre regenerado do zero a partir de
 `sl_shared/`, nunca editado à mão) com o mesh reduzido a um único plano (`pPlaneShape4`), UV remapeada pro
-canvas inteiro e recortado no topo — canvas **980×780** (isotrópico), usado por **todas as 19 espécies** e
+canvas inteiro e recortado no topo — canvas **980×780** (isotrópico), usado por **todas as 21 espécies** e
 ponto de partida pra espécies novas.
 Trocar o rig de uma espécie é só editar `rig` no `portrait.json` e rodar `bun run portrait`, sem passo de
 migração.
 
 O enquadramento em si (qual pedaço do canvas de textura a câmera de retrato mostra) é **declarado nos `.gui`
-do jogo**, não uma câmera opaca — `scripts/measure-framing/index.ts` deriva isso pros **122 contextos** de UI e
+do jogo**, não uma câmera opaca — `scripts/measure-framing/index.ts` deriva isso pros **126 contextos** de UI e
 se revalida sozinho a cada patch da Paradox; só a relação sprite↔canvas exigiu medir in-game uma vez
 (`y_canvas ≈ 199` é o topo do sprite no canvas antigo de 976 — a faixa acima nunca chega à tela).
 
@@ -182,8 +182,15 @@ construir um rig de retrato animado do zero: `docs/rig-animacoes.md`.
 ## Pipeline de geração de arte via IA (`bun run art`)
 
 Caminho **alternativo/opt-in** pra produzir os PNGs de origem que `bun run portrait` consome: gera via IA
-(ComfyUI local, modelo **Flux.2 Klein**) a partir de uma receita `geracaoArt` no `portrait.json`. Ausente na
-maioria das espécies hoje; presente em `ssm_default`, `ssm_astral` e `ssm_mermaids`.
+(ComfyUI local, **Flux.2 Klein** ou **Flux.3 Image Klein**, escolhido em `geracaoArt.modelo.familia`,
+obrigatório) a partir de uma receita `geracaoArt` no `portrait.json`. Presente em 8 espécies (`astral`,
+`claudebot`, `default`, `drakelings`, `mermaids`, `season_elves`, `timbot`, `vargrosianos`, todas em
+`flux2`); as demais declaram `"legado": true` (arte que não passou pelo pipeline) — o schema exige uma das
+duas, nunca ambas.
+**Com referência, `flux2`; texto→imagem sem referência, `flux3`**: o Flux.2 impõe o acabamento CGI do mod por
+cima da referência, o Flux.3 reproduz o dela, mas sem referência segue melhor o prompt (ver "Qual família usar"
+em `docs/pipeline-generate-art.md`). O Flux.3 só tem a variante distilled e usa licença FLUX Kommunity (não Apache), com obrigações de revisão das
+imagens — ver `docs/pipeline-generate-art.md`.
 
 **Quem roda `bun run art` (ou qualquer variante futura) é sempre o Rodrigo, nunca o Claude por conta
 própria** — geração de imagem consome GPU local por vários segundos a minutos por variante, e rodar sem avisar
@@ -198,10 +205,10 @@ negativo) são compostos inteiramente em TypeScript a partir de `geracaoArt` + `
 dedicada pra preencher/ajustar `geracaoArt` de uma espécie via entrevista: `.claude/skills/gerar-art-portrait/`
 (`/gerar-art-portrait`).
 
-Este pipeline (Flux.2 Klein) substituiu de vez um pipeline anterior baseado em SDXL clássico (checkpoint/LoRA/
+Este pipeline (Flux Klein) substituiu de vez um pipeline anterior baseado em SDXL clássico (checkpoint/LoRA/
 ControlNet OpenPose/img2img), apagado do repositório — relato completo de como o pipeline original foi criado
-e depois evoluído: `docs/history/2026-07-28-generate-art-v1.md` e
-`docs/history/2026-08-08-generate-art-schema-proprio.md`.
+e depois evoluído: `docs/history/2026-07-28-generate-art-v1.md`,
+`docs/history/2026-08-08-generate-art-schema-proprio.md` e `docs/history/2026-12-02-flux3-klein.md`.
 
 Peças completas do pipeline (schema, `base.json`, `prompt-builder.ts`, templates do workflow ComfyUI,
 precedência de seed), setup do ComfyUI local (modelos instalados, pastas, gotchas) e a receita pra instalar um
@@ -286,13 +293,18 @@ depois do próximo push. O texto da listagem no Steam Workshop fica em `steam-wo
 para publicação. `steam-workshop/description.pt.md` é uma tradução em português do `description.md`, mantida à
 mão — o `publish-workshop` não a lê nem a envia (`steamcmd`/VDF só suporta descrição single-language; ver
 "Publicação no Steam Workshop" abaixo), então atualizar o inglês não atualiza o português sozinho: uma mudança
-na listagem (nova espécie, contagem de retratos/espécies) pede editar os dois arquivos à mão.
+na listagem (nova espécie, contagem de retratos/espécies) pede editar os dois arquivos à mão. A listagem tem
+limites: texto de cada espécie ≤ 200 caracteres, ≤ 5 espécies por aba (as excedentes vão para a nota
+`*(and more: ...)*`) e descrição ≤ 8000 bytes em BBCode — o `publish-workshop` recusa o `description.md` fora
+deles antes de subir qualquer coisa (ver "Limites da descrição" em `docs/pipeline-publish-workshop.md`).
 
 Versionamento segue semver de verdade, só adaptado a conteúdo em vez de software: uma espécie/portrait nova conta
 como **feature** e leva bump de **minor** (`1.14.0` → `1.15.0`), mesmo quando é só arte adicionada, sem mudança de
-comportamento nenhuma. Uma correção — bug, ajuste técnico, qualquer coisa que não adiciona conteúdo novo pro
-jogador escolher — é **patch** (`1.14.0` → `1.14.1`), **mesmo que o bug corrigido afetasse a experiência do
-jogador**: "afeta a experiência" não é o critério pra minor, "adiciona conteúdo novo" é. O fix da classe `ROBOT`
+comportamento nenhuma. Atualizar o mod para uma versão nova do Stellaris (`supported_version`, revalidação dos
+snapshots vanilla) também é **minor**, mesmo sem conteúdo novo. Uma correção — bug, ajuste técnico, qualquer
+coisa que não adiciona conteúdo novo pro jogador escolher — é **patch** (`1.14.0` → `1.14.1`), **mesmo que o
+bug corrigido afetasse a experiência do jogador**: "afeta a experiência" não é o critério pra minor, "adiciona
+conteúdo novo" (ou acompanhar uma versão nova do jogo) é. O fix da classe `ROBOT`
 (retrato não aparecendo na Ascensão Sintética) é o exemplo do erro contrário: saiu como `1.15.0` quando deveria
 ter sido `1.14.1`, por aplicar o critério errado (ver `docs/history/2026-09-06-ascensao-sintetica-classe-robot.md`).
 

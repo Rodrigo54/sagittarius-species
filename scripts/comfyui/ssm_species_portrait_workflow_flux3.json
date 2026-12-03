@@ -1,0 +1,125 @@
+{
+  "1": {
+    "class_type": "UNETLoader",
+    "_meta": {
+      "title": "UNET fixo (Flux.3 Image Klein distilled int8, único arquivo instalado — ver docs/pipeline-generate-art.md)"
+    },
+    "inputs": {
+      "unet_name": "flux3-image-klein-int8-convrot.safetensors",
+      "weight_dtype": "default"
+    }
+  },
+  "2": {
+    "class_type": "CLIPLoader",
+    "_meta": {
+      "title": "Text encoder fixo (Qwen3-VL 4B int8, tipo flux3)"
+    },
+    "inputs": {
+      "clip_name": "qwen3vl_4b_int8_convrot.safetensors",
+      "type": "flux3"
+    }
+  },
+  "3": {
+    "class_type": "VAELoader",
+    "_meta": {
+      "title": "VAE fixo (o mesmo do Flux.2 Klein)"
+    },
+    "inputs": {
+      "vae_name": "flux2-vae.safetensors"
+    }
+  },
+  "4": {
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "Positivo (texto pronto, montado em TS por prompt-builder.ts)"
+    },
+    "inputs": {
+      "text": "",
+      "clip": ["2", 0]
+    }
+  },
+  "5": {
+    "class_type": "ConditioningZeroOut",
+    "_meta": {
+      "title": "Distilled não tem negativo real — CFG=1 zera a guidance de qualquer forma (ver template oficial 'FLUX 3 Image Klein distilled'). Alimentado pelo próprio positivo (node 4), sem input de texto."
+    },
+    "inputs": {
+      "conditioning": ["4", 0]
+    }
+  },
+  "6": {
+    "class_type": "EmptyFlux2LatentImage",
+    "_meta": {
+      "title": "width/height sobrescritos por workflow.ts a partir de aspectRatio (ver resolution.ts) — o latente vem da espécie, não do empty_latent do ReferenceMultiLatent, que copiaria o formato da referência"
+    },
+    "inputs": {
+      "width": 1024,
+      "height": 1024,
+      "batch_size": 1
+    }
+  },
+  "7": {
+    "class_type": "KSampler",
+    "_meta": {
+      "title": "steps=16, cfg=1, euler/simple (padrão oficial da distilled). seed/steps/cfg sobrescritos por workflow.ts; positive/negative apontam direto pro 4/5 aqui (sem referência) e workflow.ts religa pro ReferenceMultiLatent quando referenceImage não está vazio"
+    },
+    "inputs": {
+      "seed": 0,
+      "steps": 16,
+      "cfg": 1,
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "denoise": 1,
+      "model": ["1", 0],
+      "positive": ["4", 0],
+      "negative": ["5", 0],
+      "latent_image": ["6", 0]
+    }
+  },
+  "12": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": ["7", 0],
+      "vae": ["3", 0]
+    }
+  },
+  "13": {
+    "class_type": "LoadBackgroundRemovalModel",
+    "inputs": {
+      "bg_removal_name": "birefnet.safetensors"
+    }
+  },
+  "14": {
+    "class_type": "RemoveBackground",
+    "inputs": {
+      "bg_removal_model": ["13", 0],
+      "image": ["12", 0]
+    }
+  },
+  "15": {
+    "class_type": "InvertMask",
+    "_meta": {
+      "title": "Inverte a máscara — RemoveBackground devolve 1=primeiro plano, mas JoinImageWithAlpha já inverte internamente (espera 1=área mascarada/removida); sem isso o personagem sai transparente e o fundo opaco"
+    },
+    "inputs": {
+      "mask": ["14", 0]
+    }
+  },
+  "16": {
+    "class_type": "JoinImageWithAlpha",
+    "_meta": {
+      "title": "Compõe a máscara como canal alfa (RGBA)"
+    },
+    "inputs": {
+      "image": ["12", 0],
+      "alpha": ["15", 0]
+    }
+  },
+  "17": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "ssm_species_flux3",
+      "images": ["16", 0]
+    }
+  }
+}

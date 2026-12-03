@@ -89,18 +89,25 @@ function condicaoPrincipal(classes: SpeciesClassId[], indice: number): LinhaTrig
   return linhas;
 }
 
-/** O que o **editor de império** oferece. Na última classe da lista — a que
- * está sempre disponível — a espécie é sempre escolhível: quem tem o DLC pode
- * querer a sereia humanoide de propósito, e condicionar aqui só deixaria a
- * célula cinza (`playable` falso não esconde, ver `SetDerivado.naGuardaChuva`).
+/** Se a classe é uma opção final da espécie: a última da lista ou qualquer
+ * classe sem gate de DLC. Classes sem gate só podem vir no fim (ver
+ * `validarOrdem`), então todas elas formam a cauda sempre disponível —
+ * `["HUM", "MAM"]` põe a espécie nas duas classes, sem preferência entre elas. */
+function ehOpcaoFinal(classes: SpeciesClassId[], indice: number): boolean {
+  return indice === classes.length - 1 || GATE_DA_CLASSE[classes[indice]!] === undefined;
+}
+
+/** O que o **editor de império** oferece. Numa opção final a espécie é sempre
+ * escolhível: quem tem o DLC pode querer a sereia humanoide de propósito, e
+ * condicionar aqui só deixaria a célula cinza (`playable` falso não esconde,
+ * ver `SetDerivado.naGuardaChuva`).
  *
  * Nas classes anteriores, `playable` acompanha `randomizable`: sem o DLC, a
  * célula fica cinza na aba daquela classe, que é como o vanilla anuncia
  * retrato de DLC não comprado. */
 function condicaoDeEditor(classes: SpeciesClassId[], indice: number, principal: LinhaTrigger[]): LinhaTrigger[] {
-  const ehUltima = indice === classes.length - 1;
   const ehFallback = principal.some((linha) => linha.tipo === 'trigger' && linha.valor === 'no');
-  if (!ehUltima || !ehFallback) return principal;
+  if (!ehOpcaoFinal(classes, indice) || !ehFallback) return principal;
   return [{ tipo: 'always', valor: 'yes' }];
 }
 
@@ -120,22 +127,26 @@ function nomeDoSet(classe: SpeciesClassDoSet, categorias: CategoriaId[], classeT
   return tematicas.length === 0 ? base : `${base}_${tematicas.join('_')}`;
 }
 
-/** Uma espécie que declara uma classe **sem gate** antes do fim da lista torna
- * todas as classes seguintes inalcançáveis: a classe sem gate está sempre
- * disponível, então a negação que levaria à próxima nunca é verdadeira. É
- * quase certo um erro de ordem (`["HUM","AQUATIC"]` em vez de
- * `["AQUATIC","HUM"]`), então trava a geração em vez de emitir um set morto. */
+/** Uma classe **com** gate depois de uma sem gate é inalcançável: a classe sem
+ * gate está sempre disponível, então a negação que levaria à seguinte nunca é
+ * verdadeira. É quase certo um erro de ordem (`["HUM","AQUATIC"]` em vez de
+ * `["AQUATIC","HUM"]`), então trava a geração em vez de emitir um set morto.
+ * Várias classes sem gate seguidas no fim são válidas (ver `ehOpcaoFinal`). */
 function validarOrdem(filiacao: Filiacao): string[] {
   const { slug, species_classes } = filiacao;
-  return species_classes.slice(0, -1).flatMap((classe, indice) =>
-    GATE_DA_CLASSE[classe] === undefined
-      ? [
-          `${slug}: species_class "${classe}" (posição ${indice + 1}) não depende de DLC, então as classes ` +
-            `seguintes (${species_classes.slice(indice + 1).join(', ')}) nunca seriam alcançadas — a classe sem ` +
-            `DLC precisa ser a última da lista.`,
-        ]
-      : []
-  );
+  const primeiraSemGate = species_classes.findIndex((classe) => GATE_DA_CLASSE[classe] === undefined);
+  if (primeiraSemGate === -1) return [];
+
+  const comGateDepois = species_classes
+    .slice(primeiraSemGate + 1)
+    .filter((classe) => GATE_DA_CLASSE[classe] !== undefined);
+  if (comGateDepois.length === 0) return [];
+
+  return [
+    `${slug}: species_class "${species_classes[primeiraSemGate]}" (posição ${primeiraSemGate + 1}) não depende ` +
+      `de DLC, então as classes com DLC depois dela (${comGateDepois.join(', ')}) nunca seriam alcançadas — ` +
+      `as classes sem DLC precisam ficar no fim da lista.`,
+  ];
 }
 
 /** Deriva os `portrait_sets` a partir da filiação declarada pelas espécies:
@@ -158,7 +169,7 @@ export function derivarSets(especies: Filiacao[]): { sets: SetDerivado[]; erros:
     especie.species_classes.forEach((classe, indice) => {
       const categorias = categoriasDoSet(classe, especie.categories);
       const principal = condicaoPrincipal(especie.species_classes, indice);
-      const ehUltima = indice === especie.species_classes.length - 1;
+      const ehFinal = ehOpcaoFinal(especie.species_classes, indice);
 
       const chave = `${classe}|${[...categorias].sort().join(',')}`;
       const grupo = grupos.get(chave) ?? {
@@ -174,9 +185,9 @@ export function derivarSets(especies: Filiacao[]): { sets: SetDerivado[]; erros:
         randomizable: principal,
         playable: condicaoDeEditor(especie.species_classes, indice, principal),
       });
-      // Basta uma espécie ter este set como última opção pra ele estar sempre
+      // Basta uma espécie ter este set como opção final pra ele estar sempre
       // disponível a alguém, e portanto poder representar o mod na aba própria.
-      grupo.naGuardaChuva ||= ehUltima;
+      grupo.naGuardaChuva ||= ehFinal;
       grupos.set(chave, grupo);
     });
 

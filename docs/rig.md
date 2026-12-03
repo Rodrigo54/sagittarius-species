@@ -168,16 +168,16 @@ O número importa porque define o **teto permanente da composição** de toda ar
 bem diferentes:
 
 **Parte derivável dos arquivos (grátis, e se revalida a cada patch).** `scripts/measure-framing/index.ts`
-percorre os `.gui` do jogo e resolve **122 contextos**, gravando `contextos.json` — roda de novo a cada patch da
-Paradox, sem precisar do jogo aberto. Armadilhas que custaram erro e estão cobertas por teste:
+percorre os `.gui` do jogo e resolve **126 contextos**, gravando `contextos.json` — roda de novo a cada patch da
+Paradox, sem precisar do jogo aberto. Armadilhas cobertas por teste:
 
 - **Deslocamento de ancestral só conta depois que existe um recorte.** Acima do container que recorta, mover um
   nó move o retrato e a janela juntos, e a diferença — que é o que se mede — não muda. Acumular essas ressalvas
-  descartava 27 contextos perfeitamente resolvíveis por causa de um `orientation = center` irrelevante.
+  descartaria contextos perfeitamente resolvíveis por causa de um `orientation = center` irrelevante.
 - **O conjunto de sprites de retrato não é reconhecível por prefixo.** Lendo os blocos `.gfx` por
   `type = character` aparecem 17 `portraitType`, incluindo `GFX_contacts_portrait_character_masked` e
   `GFX_FC_portrait_character_masked` — tela de contatos e primeiro contato, que um filtro por
-  `GFX_portrait_character` descartaria em silêncio. Cobertura foi de 90 para 122.
+  `GFX_portrait_character` descartaria em silêncio.
 - **Ambiguidade é reportada, nunca chutada.** 4 contextos declaram `clipping` sem `size` e ficam fora da tabela;
   a tabela de `orientation` omite de propósito `top`, `left` e `right`, cuja grafia não diz se o outro eixo é
   borda ou centro.
@@ -201,7 +201,7 @@ Achados que importam mais que os números em si:
    escolha do canvas quase quadrado, e obriga qualquer canvas novo a preservar a proporção.
 3. **As variantes de `portraitType` não mudam a câmera.** Um ajuste feito sobre um contexto `close_up` prevê
    corretamente a escala de um contexto `gamesetup_mask` cujo `scale` de 0,8 foi lido do `.gui` e nunca entrou
-   na conta. Uma âncora só serve para os 122 contextos.
+   na conta. Uma âncora só serve para os 126 contextos.
 4. Em X a câmera captura **mais largo que a textura** (`x_canvas = 0` cai em `x_sprite = 45`), então o canvas
    inteiro entra no quadro e **não há faixa morta horizontal a recuperar** — apertar a UV em U cortaria o
    enquadramento em vez de recuperar resolução.
@@ -264,9 +264,8 @@ lado do quadro com `modo: "altura"`, pra não perder a transição pra cauda na 
 **A detecção é por imagem, e isso é o ponto.** Nos `ssm_green_elves`, os machos sobem os 144 px inteiros até o
 topo do canvas e as fêmeas sobem 110, porque os chifres delas são menores — as cabeças ficam alinhadas entre si.
 Um recuo fixo por espécie não faria isso, e cinco espécies têm variação interna acima de 10 pontos percentuais
-(`knight` vai de 4,4% a 28,6%). Vale lembrar que "variantes desalinhadas entre si" é justamente o defeito que fez
-`ssm_astral` ser revertida do `ssm_shared` na preparação da 1.8.0 (antes de ser remigrada) — e que um recuo fixo
-por espécie não corrigiria.
+(`knight` vai de 4,4% a 28,6%). E "variantes desalinhadas entre si" é um defeito que um recuo fixo por
+espécie não corrige.
 
 **Por que não é o padrão.** Metade do acervo tem estrutura fina no topo, e nem toda é sacrificável — em algumas
 ela é a característica da espécie (os tentáculos do `ssm_octopus`, com 23%, são o candidato óbvio). Empurrar isso
@@ -274,7 +273,7 @@ para a faixa de corte é o mesmo erro que tirou a cauda da sereia do quadro. O s
 candidatas; a decisão é visual, espécie a espécie, comparando o antes e o depois em `.portrait-staging/png/`.
 
 **Consequência na validação.** Ancorar pela cabeça sobe a arte, e portanto sobe a base junto. A regra "a arte
-precisa alcançar a borda inferior do canvas" passou a ser conferida sobre a geometria final (`y + altura`), e não
+precisa alcançar a borda inferior do canvas" é conferida sobre a geometria final (`y + altura`), e não
 sobre a altura isolada assumindo que o topo é o guia. A subida também para no topo do canvas: acima dele não
 existe plano, e subir mais só apagaria arte.
 
@@ -309,9 +308,8 @@ incompatibilidades encontradas rodando no Blender 5.2 e as correções aplicadas
 `%LOCALAPPDATA%\Packages\BlenderFoundation.Blender_ppwjx1n5r4v9t\LocalCache\Roaming\Blender Foundation\Blender\5.2\extensions\user_default\io_pdx_mesh\`;
 config do addon em `%LOCALAPPDATA%\...\LocalCache\Local\io_pdx_mesh\settings.json` — a pasta de config **não**
 fica no `%APPDATA%` literal nessa instalação, é redirecionada pra dentro de `Packages\...\LocalCache\`. Vale pra
-qualquer edição manual de addon/extensão no Blender da Store. Instalação válida hoje: **só**
-`5.2\extensions\user_default\io_pdx_mesh` (v0.91.0) — uma instalação legada em `scripts/addons/` (v0.9, patchada
-à mão) foi removida.
+qualquer edição manual de addon/extensão no Blender da Store. Instalação válida: **só**
+`5.2\extensions\user_default\io_pdx_mesh` (v0.91.0).
 
 Os números de linha abaixo referem-se ao código da v0.91.0; numa PR contra o `main` do upstream podem diferir.
 

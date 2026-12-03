@@ -1,6 +1,6 @@
 # ssm_default
 
-**Nome exibido:** Humans (augmented realism)
+**Nome exibido:** Humans
 **Species class:** HUM
 **Rig:** `ssm_shared`
 **Gendered:** sim (`male`/`female`, 25 variantes cada)

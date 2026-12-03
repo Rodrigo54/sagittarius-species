@@ -1,11 +1,17 @@
 # Change Notes
 
-For the steam workshop change notes I recommended to use major mod version increases when removing features or adding a plethora of them, minor ones when updating to a new game version or doing small tweaks and patch version increases when changing things unrelated to the users experience.
+Versioning follows semver adapted to content: **major** when removing features or adding a plethora of them; **minor** when adding new content for players to choose (a new species or new portraits) or when updating to a new game version; **patch** for any fix or technical tweak that adds no new content — even when the bug it fixes affected the player's experience.
 
 > New entries go on top, as a `## <version>` heading. `bun run publish-workshop` reads the topmost
 > section as the changenote for that build, stamping `— YYYY-MM-DD HH:mm` onto the heading at
 > publish time if it isn't there yet (that stamp is local bookkeeping only — it never gets sent
 > to Steam, which already timestamps updates on its own).
+
+## 1.17.0 — 2026-12-03 13:57
+
+* **New species: Season Elves** — 24 portraits (12 male, 12 female) of elves whose hair, robes and antlers turn with the year. In the ruler appearance editor, **Phenotype** picks the season (spring, summer, autumn, winter) and **Colors** picks one of three individuals born to it. That brings the pack to 21 species.
+* **Humans (augmented realism) and High Elves now also show up in the Mammalian tab**, and can be picked as Mammalian species as well as Humanoid.
+* Updated for Stellaris 4.6.1.
 
 ## 1.16.1 — 2026-09-30 12:45
 

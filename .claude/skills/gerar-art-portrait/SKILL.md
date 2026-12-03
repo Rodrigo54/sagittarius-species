@@ -1,12 +1,12 @@
 ---
 name: gerar-art-portrait
-description: "Gera ou aprimora o bloco `geracaoArt` de um `portrait.json` (assets/portraits/ssm_<especie>/) — a configuração completa que o pipeline `bun run art` usa pra gerar retratos de espécie via IA no ComfyUI local (Flux.2 Klein): campos estruturados (arquétipo visual, etnia, cabelo, olhos, o que cobre o tronco), templates de prompt por seção, variante do modelo (base/distilled) e proporção, imagens de referência/conceito por gênero, e uma variante nomeada por indivíduo (uma por PNG final), sem repetir combinação. Use sempre que o usuário pedir pra criar/configurar/preencher o `geracaoArt` de uma espécie, gerar retratos (art portraits) via IA/ComfyUI pra uma espécie do mod, ajustar o prompt/template de uma espécie que já gera arte, popular as variantes de uma espécie nova ou existente, ou disser algo como 'monta o geracaoArt de X', 'configura a geração de arte da espécie Y', 'gera os retratos por IA da espécie Z', 'prepara o portrait.json de Z pra gerar via IA', '/gerar-art-portrait' — mesmo que não mencione 'geracaoArt' literalmente. Não confundir com criação de name_list/espécie-flavor (isso é `gerar-name-list`) nem com o pipeline de conversão de PNG→DDS já existente (`bun run portrait`), que não é tocado por esta skill."
+description: "Gera ou aprimora o bloco `geracaoArt` de um `portrait.json` (assets/portraits/ssm_<especie>/) — a configuração completa que o pipeline `bun run art` usa pra gerar retratos de espécie via IA no ComfyUI local (Flux.2 Klein ou Flux.3 Image Klein): campos estruturados (arquétipo visual, etnia, cabelo, olhos, o que cobre o tronco), templates de prompt por seção, família e variante do modelo e proporção, imagens de referência/conceito por gênero, e uma variante nomeada por indivíduo (uma por PNG final), sem repetir combinação. Use sempre que o usuário pedir pra criar/configurar/preencher o `geracaoArt` de uma espécie, gerar retratos (art portraits) via IA/ComfyUI pra uma espécie do mod, ajustar o prompt/template de uma espécie que já gera arte, popular as variantes de uma espécie nova ou existente, ou disser algo como 'monta o geracaoArt de X', 'configura a geração de arte da espécie Y', 'gera os retratos por IA da espécie Z', 'prepara o portrait.json de Z pra gerar via IA', '/gerar-art-portrait' — mesmo que não mencione 'geracaoArt' literalmente. Não confundir com criação de name_list/espécie-flavor (isso é `gerar-name-list`) nem com o pipeline de conversão de PNG→DDS já existente (`bun run portrait`), que não é tocado por esta skill."
 ---
 
 # Gerar art portrait (`geracaoArt`)
 
 Preenche ou ajusta `geracaoArt` num `portrait.json` já existente — `base` (campos comuns e os templates de
-prompt de cada seção), `modelo` (variante do modelo Flux.2 Klein e proporção), e `male`/`female`/`genderless` (imagens
+prompt de cada seção), `modelo` (família e variante do modelo, e proporção), e `male`/`female`/`genderless` (imagens
 de referência/conceito + uma variante nomeada por indivíduo) — através de uma entrevista que escolhe o visual da
 espécie e usa um gerador determinístico pra criar N indivíduos distintos sem repetir combinação, em vez de
 escrever cada bloco à mão. Ao final, confere o prompt composto com `--export-prompt` e entrega ao usuário o
@@ -20,11 +20,12 @@ Esta skill assume que a espécie **já existe** — pasta `assets/portraits/ssm_
 (`name`/`counts`) e os PNGs de origem já presentes. Se a espécie ainda não existe, isso é trabalho de
 arte/pipeline separado, fora do escopo (ver "Fora de escopo" no fim).
 
-**O pipeline gera via Flux.2 Klein Base, não via checkpoint SDXL** — não existe `checkpoint`/`lora` configurável
-por espécie (só um arquivo de UNET/CLIP/VAE está instalado hoje, ver
-`docs/pipeline-generate-art.md`), não existe ControlNet/img2img/`denoise` (o mecanismo de
-consistência visual é `ReferenceLatent`, encadeando uma lista de imagens de referência), e a composição do prompt
-(positivo e negativo) é feita inteiramente em TypeScript, não por nodes no grafo do ComfyUI. Isso substituiu um
+**O pipeline gera via Flux.2 Klein ou Flux.3 Image Klein (`modelo.familia`), não via checkpoint SDXL** — não
+existe `checkpoint`/`lora` configurável por espécie (cada família/variante tem um único arquivo de UNET/CLIP/VAE
+instalado, ver `docs/pipeline-generate-art.md`), não existe ControlNet/img2img/`denoise` (o mecanismo de
+consistência visual é a lista de imagens de referência, anexada à conditioning por `ReferenceLatent` no Flux.2 e
+por `ReferenceMultiLatent` no Flux.3), e a composição do prompt (positivo e negativo) é feita inteiramente em
+TypeScript, a mesma para as duas famílias, não por nodes no grafo do ComfyUI. Isso substituiu um
 pipeline anterior baseado em checkpoint SDXL clássico (`checkpoint`/`lora`/ControlNet OpenPose/img2img), apagado
 do repositório — ver `docs/history/2026-07-28-generate-art-v1.md` e `docs/history/2026-08-08-generate-art-schema-proprio.md` pro
 histórico completo (útil pras lições de composição de prompt que ainda valem, não pro vocabulário de campos, que
@@ -57,7 +58,10 @@ Antes de perguntar qualquer coisa, explore:
   seção, que a espécie só precisa sobrescrever quando quer texto próprio), `vocabulary` (o texto de cada valor de
   enum) e `order` (posição de cada fragmento no prompt). Leia os `templates` antes da entrevista: é o que a
   espécie ganha de graça sem escrever nada. Não pergunte sobre estilo/pose/enquadramento — não são decisão desta
-  skill.
+  skill. **A boca é a exceção**: o `fixed.expression` global não diz nada sobre lábios ou sorriso. Pergunte se a
+  espécie precisa travar a boca fechada; se sim, declare `geracaoArt.base.fixed.expression` com o texto global
+  mais o trecho de boca (copie o de `ssm_mermaids`). O "no smile" com peso endurece e envelhece rostos que a
+  espécie quer suaves — ver "`fixed` sobrescreve..." em `docs/pipeline-generate-art.md`.
 - **`docs/history/2026-07-28-generate-art-v1.md`** — relato da sessão que construiu o pipeline
   original (SDXL, ComfyUI-OOP) e reworkeou `ssm_default` pela primeira vez: bugs/decisões encontrados (máscara de
   fundo invertida, gênero não respeitado em CFG baixo, LoRA incompatível com checkpoint, `steps` baixo demais
@@ -65,7 +69,7 @@ Antes de perguntar qualquer coisa, explore:
   lições sobre **composição de prompt e vieses de geração** continuam válidas mesmo com o motor trocado; as
   lições sobre checkpoint/LoRA/ControlNet não se aplicam mais (esse pipeline foi apagado). Ver
   `docs/history/2026-08-08-generate-art-schema-proprio.md` pro que mudou entre o schema antigo e o que a v2 herdou, e a seção
-  "Armadilhas conhecidas" abaixo pras lições específicas do Flux.2 Klein.
+  "Armadilhas conhecidas" abaixo pras lições específicas do Flux Klein.
 - **Três `geracaoArt` completos e funcionais no schema atual**, cada um ensinando um padrão diferente — abra o
   que se parece com a espécie da vez. Referência de **forma**; não copie o conteúdo temático, que é específico
   de cada espécie.
@@ -89,7 +93,9 @@ casos são comuns, e tratar o segundo como se fosse o primeiro é o erro que cus
 uma espécie já configurada joga fora decisões que continuam válidas e reescreve variantes que já viraram imagem
 em disco.
 
-- **Campo verde** (sem `geracaoArt`) — a entrevista abaixo, do começo ao fim.
+- **Campo verde** (sem `geracaoArt`) — a entrevista abaixo, do começo ao fim. Uma espécie sem `geracaoArt`
+  declara `"legado": true` na raiz (arte que não passou pelo pipeline); ao escrever o `geracaoArt`, **remova essa
+  chave** — as duas juntas são erro de validação.
 - **Já existe** — comece **resumindo o que está lá**, pro usuário confirmar o ponto de partida: arquétipo e
   template de `species`, template/`state` de `torso`, quais seções variam por indivíduo e com que paleta (leia
   as variantes, não chute), `referenceImage` por gênero, `modelo`, e **quantas variantes já têm `seed` gravada
@@ -137,8 +143,8 @@ direto pro que falta.
    `Molluscoid`, etc.), não pergunte isso e simplesmente **omita** `person.ethnicity` (não force nenhum valor do
    enum como placeholder).
 5. **Imagens de referência/conceito, por gênero.** Pergunte se existe arte legada da espécie ou conceito visual
-   (ex.: gerado no Midjourney) pra usar como referência — cada imagem entra numa cadeia de `ReferenceLatent` que
-   dá amplitude visual ao resultado, então **cada entrada da lista deve ser um indivíduo/conceito diferente da
+   (ex.: gerado no Midjourney) pra usar como referência — cada imagem é anexada à conditioning e dá amplitude
+   visual ao resultado, então **cada entrada da lista deve ser um indivíduo/conceito diferente da
    espécie, não ângulos do mesmo personagem**. Pode ser uma lista vazia/ausente (txt2img puro, sem referência) se
    a espécie não tiver nada pra ancorar visualmente. Confirme que todo arquivo referenciado existe no disco antes
    de escrever o caminho (relativo à raiz do repo, ao lado do `portrait.json` da espécie).
@@ -146,14 +152,27 @@ direto pro que falta.
    quando fizer sentido pra anatomia da espécie), pergunte a paleta de opções que cada indivíduo pode sortear
    (não precisa ser todas as opções do enum — geralmente um subconjunto temático). Pergunte também a faixa etária
    (`person.age`).
-7. **Variante do modelo e proporção** (`modelo.variant`/`steps`/`cfg`/`aspectRatio`). Explique a escolha:
-   `"distilled"` (**padrão**, 4 passos, CFG=1, ~5x mais rápido — e o negativo é descartado nessa variante) ou
-   `"base"` (20 passos, CFG=5, negativo real, pro lote final quando a qualidade extra compensar). Ofereça os
-   valores já usados nas espécies-exemplo como padrão pronto (`aspectRatio` costuma bastar declarar;
-   `steps`/`cfg` só se o usuário quiser desviar do padrão da variante escolhida).
+7. **Família do modelo** (`modelo.familia`, obrigatória). Pergunte sempre, e recomende pela presença de
+   referência: **com `referenceImage`, `"flux2"`** (Flux.2 Klein, 4 passos na distilled, bem mais rápido; usa a
+   referência para composição e paleta e impõe a textura CGI do mod por cima); **sem referência (texto→imagem),
+   `"flux3"`** (Flux.3 Image Klein distilled, 16 passos; estilo pintado próprio e mais fiel ao prompt). Explique
+   o porquê: com referência, o Flux.3 reproduz o acabamento dela, qualquer que seja, e copia rosto e roupa; sem
+   referência, nada ancora composição e paleta entre as variantes. Ver "Qual família usar" em
+   `docs/pipeline-generate-art.md`.
+8. **Variante e proporção** (`modelo.variant`/`steps`/`cfg`/`aspectRatio`). No `flux3` só existe `"distilled"`
+   (16 passos, CFG=1) — não pergunte a variante, omita o campo. No `flux2`, explique: `"distilled"` (**padrão**,
+   4 passos, CFG=1, ~5x mais rápido — o negativo é descartado nessa variante) ou `"base"` (20 passos, CFG=5,
+   negativo real, pro lote final quando a qualidade extra compensar). Ofereça os valores já usados nas
+   espécies-exemplo como padrão pronto (`aspectRatio` costuma bastar declarar; `steps`/`cfg` só se o usuário
+   quiser desviar do padrão da família/variante escolhida).
+9. **Quanto a referência manda** (`modelo.referenceEnd`), só quando há `referenceImage`. Pergunte se os
+   indivíduos devem sair parecidos com a referência ou só guiados por ela. Ausente = referência em todos os
+   passos (o modelo tende a copiá-la). `0.5` = só na metade inicial: ela passa composição, pose e paleta e o
+   texto define o rosto e a roupa (é o que `ssm_season_elves` usa). Abaixo disso o rosto fica quase todo a cargo
+   do texto e já saiu envelhecido.
 
 **Portão de confirmação obrigatório.** Depois da entrevista, resuma tudo (`species`, `torso`, imagens de referência
-por gênero, paletas por seção, `modelo`) e pergunte explicitamente, com `AskUserQuestion`, algo como "Chegamos a
+por gênero, paletas por seção, `modelo` com a família) e pergunte explicitamente, com `AskUserQuestion`, algo como "Chegamos a
 um consenso de como a espécie vai ficar? Posso gerar o `geracaoArt`?". No modo de espécie já configurada, o
 resumo é do **delta**: o que muda, o que fica como está, e **quais variantes serão reescritas** (com a garantia
 de que as `seed` gravadas sobrevivem). Um ajuste pontual não é autorização — repita o resumo atualizado e
@@ -171,7 +190,8 @@ pergunte de novo. Só depois disso, escreva qualquer coisa.
       "eyes"?: { "color": "..." }, // só se a cor de olho for identidade fixa da espécie (ex.: sempre violeta)
       "hair"?: { "extra"?: "..." } // texto que acompanha o cabelo em toda variante
     },
-    "modelo"?: { "variant"?: "distilled" | "base", "steps"?: N, "cfg"?: N, "aspectRatio"?: "2:3" },
+    // modelo é obrigatório; "base" só existe na família flux2
+    "modelo": { "familia": "flux3" | "flux2", "variant"?: "distilled" | "base", "steps"?: N, "cfg"?: N, "aspectRatio"?: "2:3", "referenceEnd"?: 0.5 },
     "male":   { "person": { "gender": "Male" },   "referenceImage"?: ["assets/portraits/ssm_<esp>/reference_male.png", ...],   "variantes": { "001": {...}, ... } },
     "female": { "person": { "gender": "Female" }, "referenceImage"?: ["assets/portraits/ssm_<esp>/reference_female.png", ...], "variantes": { "001": {...}, ... } }
     // ou "genderless": { "variantes": {...} } pra espécie sem gênero (counts: { genderless: N })
@@ -261,8 +281,8 @@ pergunte de novo. Só depois disso, escreva qualquer coisa.
     vocabulário) — é lá que o reforço de verdade mora
     (detalhado em `docs/history/2026-07-28-generate-art-v1.md` — lição do motor anterior que continua valendo, é
     sobre como o texto compete por atenção, não sobre SDXL em si).
-  - **Na variante `"distilled"` (`cfg: 1`), o negativo inteiro é descartado** (o node correspondente vira
-    `ConditioningZeroOut`, ver `scripts/generate-art/base.ts`) — a única alavanca contra algo que o modelo insiste
+  - **Na variante `"distilled"` (`cfg: 1`, as duas famílias), o negativo inteiro é descartado** (o node
+    correspondente vira `ConditioningZeroOut`, ver `scripts/generate-art/base.ts`) — a única alavanca contra algo que o modelo insiste
     em gerar errado é o **positivo**. Duas armadilhas reais nessa variante: negação simples ("no helmet") é fraca
     sem CFG negativo pra contrastar (prefira excluir o objeto e afirmar o estado desejado ao mesmo tempo, ex.
     "no hood, no head covering, full head of hair"); e "bare head"/"uncovered head" é ambíguo com calvície nas
@@ -277,7 +297,7 @@ pergunte de novo. Só depois disso, escreva qualquer coisa.
     já baste.
   - Não existe negativo por espécie: o padrão é a variante `distilled`, que descarta o negativo inteiro. O
     negativo que existe é o compartilhado (`fixed.negative` e o lado `negative` do vocabulário, em `base.json`),
-    e só tem efeito em `variant: "base"`.
+    e só tem efeito em `variant: "base"` (só `flux2`).
 
 ## Passo final
 
@@ -312,7 +332,7 @@ resto ela **entrega como comando pronto pra colar**, com o número de variantes 
   `categories`, PNGs de origem) — isso é modelagem de dados/arte separada, não geração de `geracaoArt`. Se a
   espécie não existir ainda, avise e pare. O registro em `common/` é derivado desses dois campos por
   `bun run taxonomy` (veja `docs/pipeline-taxonomy.md`), nunca escrito à mão.
-- **Editar `scripts/comfyui/ssm_species_portrait_workflow.json`/`..._workflow_distilled.json`** (os workflows
+- **Editar `scripts/comfyui/ssm_species_portrait_workflow.json`/`..._distilled.json`/`..._flux3.json`** (os workflows
   compartilhados) ou `scripts/generate-art/base.json` (valores fixos/globais) — esta skill só preenche o
   `geracaoArt` de uma espécie específica. Se o usuário pedir uma capacidade que o pipeline atual não tem (ex. um
   campo estruturado novo), isso é trabalho de infraestrutura, fora do escopo aqui.

@@ -9,3 +9,6 @@ lista_de_arquivos.txt
 .portraits-generated
 *.af~lock~
 .env
+
+# Pesquisa em andamento: trabalho incompleto, fica só local
+docs/research/

@@ -139,8 +139,13 @@ ssm_humanoids = {
 Note que os dois eixos divergem no fallback: `randomizable` (a IA) segue a preferência, `playable` (o editor)
 não. O porquê está em "Duas regras da UI", logo abaixo.
 
-Uma classe **sem** gate declarada antes do fim da lista é erro de validação: como ela está sempre disponível, a
-negação que levaria à classe seguinte nunca seria verdadeira, e o set resultante seria inalcançável.
+As classes **sem** gate ficam no fim da lista. Uma classe com gate depois de uma sem gate é erro de validação:
+como a sem gate está sempre disponível, a negação que levaria à seguinte nunca seria verdadeira, e o set
+resultante seria inalcançável. Várias classes sem gate seguidas, ao contrário, são válidas e não têm preferência
+entre si: todas são opção final. Com `["HUM", "MAM"]` (`ssm_default`, `ssm_high_elves`), a espécie entra
+incondicional nos dois sets, a IA pode sorteá-la em qualquer das duas classes, e o jogador escolhe a classe pela
+aba. Depois de uma classe com gate (`["PLANT", "HUM", "MAM"]`), cada classe da cauda nega o gate e fica
+`playable = { always = yes }`, como a última classe de qualquer lista.
 
 ### Duas regras da UI que moldam o resto
 

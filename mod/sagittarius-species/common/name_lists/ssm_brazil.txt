@@ -86,16 +86,16 @@ ssm_brazil={
       sequential_name=SSM_BRAZIL_ARMY_NAMES_MACHINE_ASSAULT_1_SEQUENTIAL_NAME
     }
     machine_assault_2={
-      sequential_name=SSM_BRAZIL_ARMY_NAMES_MACHINE_ASSAULT_1_SEQUENTIAL_NAME
+      sequential_name=SSM_BRAZIL_ARMY_NAMES_MACHINE_ASSAULT_2_SEQUENTIAL_NAME
     }
     machine_assault_3={
-      sequential_name=SSM_BRAZIL_ARMY_NAMES_MACHINE_ASSAULT_1_SEQUENTIAL_NAME
+      sequential_name=SSM_BRAZIL_ARMY_NAMES_MACHINE_ASSAULT_3_SEQUENTIAL_NAME
     }
     defense_army={
       sequential_name=SSM_BRAZIL_ARMY_NAMES_DEFENSE_ARMY_SEQUENTIAL_NAME
     }
     assault_army={
-      sequential_name=SSM_BRAZIL_ARMY_NAMES_MACHINE_ASSAULT_1_SEQUENTIAL_NAME
+      sequential_name=SSM_BRAZIL_ARMY_NAMES_ASSAULT_ARMY_SEQUENTIAL_NAME
     }
     occupation_army={
       sequential_name=SSM_BRAZIL_ARMY_NAMES_OCCUPATION_ARMY_SEQUENTIAL_NAME

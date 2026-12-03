@@ -42,6 +42,33 @@ uma reinstalação destruiria esse cache e obrigaria a fazer login (com senha + 
 
 Os arquivos de descrição e changenote usam Markdown. BBCode literal também atravessa o conversor como texto.
 
+## Limites da descrição (`description-limits.ts`)
+
+A listagem de espécies segue três limites. O publish confere os três no `description.md`, antes da confirmação,
+do `bun run copy` e do `steamcmd`, em qualquer modo, e recusa com a lista de todas as violações (seção, item e
+tamanho):
+
+| Limite | Valor | Onde vale |
+|---|---|---|
+| Texto de cada item (a linha abaixo do nome) | ≤ 200 caracteres | toda seção, inclusive `📜 Name Lists` |
+| Espécies listadas por aba | ≤ 5 | as abas de espécies; a seção `Name Lists` não entra |
+| Descrição inteira, já em BBCode | ≤ 8000 bytes UTF-8 | o arquivo todo |
+
+- **8000 é o teto do campo de descrição da Steam.** Passar dele faz o `steamcmd` subir o conteúdo inteiro e só
+  então falhar no commit com `Invalid Parameter`, sem dizer qual parâmetro. A medida é em bytes UTF-8, que é
+  sempre maior ou igual à contagem de caracteres: o limite fica do lado seguro sem depender de como a Steam conta.
+- **200 caracteres** contam pontos de código (um emoji é um caractere), medidos no BBCode do texto.
+- **Aba com mais de 5 espécies:** as excedentes saem da lista e entram numa nota em itálico, logo depois do
+  último item da aba, com emoji, nome e número de retratos — `*(and more: 🕊️ UN Humans · 50, ⚔️ Star Knight ·
+  40)*` (no PT, `*(e mais: ...)*`). A nota não é item e não conta para o limite. Quais espécies vão para a nota é
+  escolha editorial, aba a aba.
+- **No `description.pt.md`, os dois primeiros limites são regra editorial:** o publish não lê o arquivo, então
+  ninguém confere por script; os textos em português também ficam com até 200 caracteres.
+
+Cada item segue o formato `- <emoji> **Nome** — <contagem>\`, com o texto na linha seguinte, indentada; é assim
+que o validador reconhece um item. O `lore` das imagens promocionais (`assets/promo/species-promo.json`) é um
+texto independente, sem esse limite (veja `docs/pipeline-promo.md`).
+
 ## Conversão Markdown → BBCode (`md-to-bbcode.ts`)
 
 `marked` (`lexer()`) faz só o parsing/tokenização; um renderer escrito à mão (`renderToken`, com `renderInline`/
@@ -118,9 +145,10 @@ git, sobrescrito a cada publish).
 ```
 1. valida plataforma (Windows), steamcmd instalado, STEAM_USERNAME setada
 2. lê descriptor.mod (name/version/remote_file_id)
-3. monta o conteúdo (changenote de change-notes.md, ou title+description de description.md)
-4. imprime resumo + pede confirmação ("digite sim"), a menos que `--auto-approve` tenha sido passada
-5. se confirmado:
+3. valida description.md contra os limites da descrição (description-limits.ts)
+4. monta o conteúdo (changenote de change-notes.md, ou title+description de description.md)
+5. imprime resumo + pede confirmação ("digite sim"), a menos que `--auto-approve` tenha sido passada
+6. se confirmado:
    a. bun run copy somente no modo normal (sincroniza o mod local de teste)
    b. grava timestamp em change-notes.md (só no modo normal, só se ainda não tinha)
    c. escreve o VDF em bin/steamcmd/publish.vdf

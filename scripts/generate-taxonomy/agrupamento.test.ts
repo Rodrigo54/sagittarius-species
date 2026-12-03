@@ -73,6 +73,32 @@ describe('condições derivadas da ordem de species_classes', () => {
     expect(erros[0]).toContain('nunca seriam alcançadas');
   });
 
+  test('várias classes sem gate no fim: a espécie entra em todas, sem condição', () => {
+    const { sets, erros } = derivarSets([especie('ssm_x', ['HUM', 'MAM'], ['humanoids', 'mammalians'])]);
+    expect(erros).toEqual([]);
+    expect(set(sets, 'ssm_humanoids').entradas).toEqual([{ slug: 'ssm_x', randomizable: [], condicoes: [] }]);
+    expect(set(sets, 'ssm_mammalians').entradas).toEqual([{ slug: 'ssm_x', randomizable: [], condicoes: [] }]);
+    expect(set(sets, 'ssm_humanoids').naGuardaChuva).toBe(true);
+    expect(set(sets, 'ssm_mammalians').naGuardaChuva).toBe(true);
+  });
+
+  test('cauda sem gate depois de uma classe com DLC: todas negam o gate e o editor as libera', () => {
+    const { sets, erros } = derivarSets([
+      especie('ssm_x', ['PLANT', 'HUM', 'MAM'], ['plantoids', 'humanoids', 'mammalians']),
+    ]);
+    expect(erros).toEqual([]);
+    for (const nome of ['ssm_humanoids', 'ssm_mammalians']) {
+      expect(set(sets, nome).entradas[0]!.randomizable).toEqual(['has_plantoids=no']);
+      expect(set(sets, nome).entradas[0]!.condicoes).toEqual(['always=yes']);
+    }
+  });
+
+  test('classe com DLC depois de duas sem gate é erro, apontando a classe inalcançável', () => {
+    const { erros } = derivarSets([especie('ssm_x', ['HUM', 'MAM', 'INF'], ['humanoids', 'mammalians', 'infernals'])]);
+    expect(erros).toHaveLength(1);
+    expect(erros[0]).toContain('(INF)');
+  });
+
   test('duas classes com DLC sem fallback: quem não tem nenhum dos dois fica sem a espécie', () => {
     const { sets, erros } = derivarSets([especie('ssm_x', ['INF', 'TOX'], ['infernals', 'toxoids'])]);
     expect(erros).toEqual([]);
